@@ -1,0 +1,63 @@
+% Kevin's Backyard recording script, v0.1, 02026-DEC-04
+% Generated from KevinsBackyard/Sources/Story.swift (app v0.4.0). ChatGPT, fact checked by an expert.
+% BLACK = read aloud. GREY-BLUE = do not read (file name, title, timing).
+% Compile: pdfLaTeX once.
+\documentclass[12pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\definecolor{silent}{RGB}{120,150,185}
+\newcommand{\expt}[1]{\bigskip\noindent{\color{silent}\rule{\linewidth}{0.4pt}\\[2pt]\small\textsf{\textbf{DO NOT READ: #1}}}\par}
+\newcommand{\step}[3]{\medskip\noindent{\color{silent}\small\textsf{\texttt{#1}\quad #2\quad (about #3 s)}}\par\nopagebreak}
+\newcommand{\say}[1]{{\Large\raggedright #1\par}}
+\pagestyle{plain}
+\begin{document}
+\noindent{\Large\textbf{Kevin's Backyard: recording script}}\\
+{\small Paul Borrill, D\AE D\AE LUS with assistance from AI \quad 02026-DEC-04}
+
+\noindent\fbox{\parbox{0.97\linewidth}{\textbf{Black, large: read aloud.}\quad
+{\color{silent}\textsf{Grey-blue, small: do not read.}} It is the file name to save the recording under,
+the step title and the rough length. One recording per step, saved in
+\texttt{CLAUDE-CODE/KEVINS-BACKYARD/voices/paul/}.}}
+
+\expt{Experiment 1  What the rig measures}
+\step{e1-s1.m4a}{Kevin's yard}{18}
+\say{One computer in the office is the root, the TT. It runs PTP over a 100 metre cable and a 30 metre cable to two TRs in the yard. Each TR lights its LED on the second. Halfway between them two photodiodes feed an oscilloscope.}
+\step{e1-s2.m4a}{What each end writes down}{18}
+\say{PTP gives each link four timestamps. Two are on the TT's tape and two on the TR's. From them each end gets one number it can trust: the round trip. The side panels show it, 1000 nanoseconds on the left and 300 nanoseconds on the right.}
+\step{e1-s3.m4a}{The oscilloscope in the middle}{10}
+\say{Both LEDs fire and the two rising edges land together. The cables differ by 70 metres, about 350 nanoseconds of flight, and none of it shows.}
+\step{e1-s4.m4a}{Swap the cables (Kevin's assertion 1)}{10}
+\say{Put the long cable on the right and the short one on the left. The round trips change sides. The edges do not move.}
+\step{e1-s5.m4a}{Move the oscilloscope}{12}
+\say{Slide the photodiodes 2.5 metres to the right. Light from the left LED now has further to go. The oscilloscope reads the difference in the two air paths and nothing else.}
+\step{e1-s6.m4a}{Trim the cable, switch compensation off (Kevin's assertion 2)}{15}
+\say{Cut the long cable until PTP reports the same round trip on both links, then stop PTP correcting for link delay at all. Both TRs are now late by the same amount. The edges still land together.}
+\step{e1-s7.m4a}{What was measured}{21}
+\say{Each signal left the TT, went down a cable, crossed the air and arrived at one oscilloscope. Two paths with the same start and the same end. The oscilloscope compares them on its own time base. That is a closed loop, and a closed loop is something a single instrument can measure.}
+\expt{Experiment 2  What nobody on the rig can see}
+\step{e2-s1.m4a}{Turn Carol on}{15}
+\say{Carol sees what no instrument on the rig records: how each round trip divides into out and back, and how far each TR clock sits from the TT clock. Einstein's choice is one half on every path.}
+\step{e2-s2.m4a}{Choose a different convention}{13}
+\say{Now suppose light runs faster to the left than to the right, on every path at once: both cables and the air. This is Reichenbach's family, one member for each value of kappa.}
+\step{e2-s3.m4a}{And the opposite one}{10}
+\say{Reverse it. The two TR clocks exchange places, 20 nanoseconds apart the other way round. Every reading on every tape is what it was.}
+\step{e2-s4.m4a}{Move the oscilloscope again}{9}
+\say{With the unequal convention still in force, slide the photodiodes 2.5 metres to the right. The reading is the one from Experiment 1.}
+\step{e2-s5.m4a}{What the rig cannot answer}{22}
+\say{Did the two LEDs fire at the same time? Under one convention yes, under another they are 20 nanoseconds apart, and no reading on the rig prefers either. A small t-sub-e says the loop closes. It does not say the two TRs share a now, and it is not a measurement of the one-way delay.}
+\expt{Experiment 3  What only a third witness can see}
+\step{e3-s1.m4a}{Unbalance one cable only}{18}
+\say{This time change the split on the left cable alone: 70 percent of the round trip going out, 30 percent coming back. That is not a convention, because only one path changed. Think of a longer fibre in one direction, or a slow receiver.}
+\step{e3-s2.m4a}{Hide two microseconds}{14}
+\say{Put 4000 nanoseconds of extra delay in the outbound direction of the left link. PTP sees a longer round trip, halves it, and reports that all is well. The left TR is now 2 microseconds late.}
+\step{e3-s3.m4a}{The same, without Carol}{12}
+\say{Turn Carol off and look only at what the two ends of the link have. Every number on both tapes is consistent. Nothing on either side says anything is wrong.}
+\step{e3-s4.m4a}{The middle moves}{14}
+\say{Make the hidden delay small, 20 nanoseconds. The edges are 10 nanoseconds apart in the true middle. Slide the photodiodes 1.5 metres to the left and they line up again, in the wrong place.}
+\step{e3-s5.m4a}{Take the oscilloscope away}{19}
+\say{A data centre has the cables and the PTP and no photodiodes in the yard. What is left is two ends, each with a round trip and an offset of zero. The oscilloscope was a third party closing a loop. Without one, the hidden delay has no witness.}
+
+\bigskip\noindent{\color{silent}\small\textsf{End. 17 recordings, about 625 words, roughly 4 minutes of speech.}}
+\end{document}

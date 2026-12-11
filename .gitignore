@@ -1,0 +1,17 @@
+.build/
+_to_delete/
+_superseded.noindex/
+_scratch.noindex/
+out/
+*.wav
+voices/paul/
+.DS_Store
+conformance-swift
+finish-rename.log
+build.log
+voices/source/
+web/release/
+HISTORY.md
+KevinsBackyard/Finish-Rename-*.command
+KevinsBackyard/Build-AELink-Console.command
+KevinsBackyard/Add-to-AE-menu.command

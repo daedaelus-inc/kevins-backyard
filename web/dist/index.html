@@ -1,0 +1,1574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kevin's Backyard</title>
+<meta name="claude:search" content="Kevin's Backyard is an interactive, animated model of a clock-setting experiment: an office computer sets the clocks of two yard computers over two cables, each flashes a light, and an oscilloscope between them shows the gap. You drag the oscilloscope, change cable lengths and hide a one-way delay to see what the computers can measure and what they cannot. Dark instrument-style simulator with sliders; a PTP, IEEE 1588, clock synchronization and one-way delay explainer.">
+<meta name="description" content="Three computers, two cables, two lights and an oscilloscope: what a clock-setting protocol can measure for itself, and what only an outside observer can see.">
+<style>
+/* Kevin's Backyard (web). The Mac app's instrument look: black canvas, grey panels, green = measured, red = hidden. */
+:root { --bg:#1a1a1a; --panel:#212121; --ink:#f2f2f2; --soft:#cccccc; --dim:#8c8c8c; --seen:rgb(115,230,128); --hid:rgb(255,115,102);
+        --sync:rgb(255,219,64); --req:rgb(89,217,255); --blue:#1f528f; --line:#3a3a3a;
+        --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+* { box-sizing:border-box; }
+html, body { margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans); font-size:13px; line-height:1.35; -webkit-text-size-adjust:100%; }
+button { font:inherit; color:var(--ink); background:#3a3a3a; border:1px solid #555; border-radius:6px; padding:5px 10px; cursor:pointer; }
+button:hover { background:#474747; } button:disabled { opacity:.45; cursor:default; }
+button:focus-visible, input:focus-visible { outline:2px solid var(--req); outline-offset:2px; }
+button.primary { background:#2a62c9; border-color:#4f86ea; } button.primary:hover { background:#3470dc; }
+button.warn { background:#c9731f; border-color:#f09a45; }
+input[type=range] { width:100%; accent-color:#4f86ea; margin:2px 0; min-height:22px; }
+input[type=checkbox] { accent-color:#4f86ea; width:16px; height:16px; vertical-align:-3px; }
+.mono { font-family:var(--mono); } .seen { color:var(--seen); } .hid { color:var(--hid); } .soft { color:var(--soft); } .note { color:var(--dim); font-size:11px; }
+body.plain .x { display:none !important; } body.expert .pl { display:none !important; }
+.spacer { flex:1 1 auto; }
+
+.top { display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:7px 12px; }
+.top h1 { font-size:16px; margin:0; } .top .ver { font:11px var(--mono); color:var(--dim); }
+.top .lab { font-size:9px; font-weight:700; color:var(--dim); margin-left:8px; }
+.seg { display:inline-flex; border:1px solid #555; border-radius:6px; overflow:hidden; }
+.seg button { border:0; border-radius:0; background:#2c2c2c; padding:5px 12px; } .seg button.sel { background:#5a5a5a; font-weight:600; }
+.tog { display:inline-flex; align-items:center; gap:5px; cursor:pointer; }
+.banner { display:flex; gap:10px; align-items:baseline; padding:7px 12px; background:var(--blue); font-size:12px; }
+.banner.on { background:#8f4a12; } .banner b { font-size:11px; font-weight:800; white-space:nowrap; }
+
+.grid { display:grid; grid-template-columns:290px minmax(0,1fr) 290px; grid-template-areas:"L C R" "Q Q Q" "F F F"; }
+#panelL { grid-area:L; } #panelR { grid-area:R; } .centre { grid-area:C; min-width:0; } .conseqwrap { grid-area:Q; } .foot { grid-area:F; }
+.panel { background:var(--panel); padding:12px; }
+.ptitle { font-size:15px; margin:0 0 4px; } .ptitle.cs { color:var(--sync); } .ptitle.cr { color:var(--req); }
+.psub { font-size:11px; color:var(--dim); margin:0 0 8px; }
+.chain { background:#000; padding:8px; display:grid; gap:5px; }
+.node { background:#292929; border-radius:5px; padding:5px 4px; text-align:center; }
+.node b { display:block; font:700 11px var(--mono); color:#bfbfbf; } .node span { font-size:10px; color:#8c8c8c; }
+#chainL .node.active { background:var(--sync); } #chainR .node.active { background:var(--req); }
+.node.active b { color:#000; } .node.active span { color:#262626; }
+.panel h3 { font-size:10px; margin:10px 0 4px; letter-spacing:.02em; }
+.row { display:flex; justify-content:space-between; gap:8px; font-size:12px; padding:1px 0; } .row span { color:var(--soft); } .row b { font:400 12px var(--mono); white-space:nowrap; }
+.panel hr { border:0; border-top:1px solid var(--line); margin:10px 0; }
+.sl { display:block; font-size:12px; margin-top:6px; } .rowbtn { display:flex; align-items:center; gap:8px; margin:2px 0 6px; } .rowbtn button { padding:2px 8px; font-size:11px; }
+.hidnote { color:var(--hid); font-weight:600; font-size:12px; margin:8px 0 0; } .hidnote:empty { display:none; }
+
+.cwrap { background:#000; } canvas { display:block; width:100%; touch-action:pan-y; }
+.controls { background:var(--panel); padding:10px; display:grid; gap:6px; }
+.crow { display:flex; flex-wrap:wrap; align-items:center; gap:10px; font-size:12px; }
+.crow .grow { flex:1 1 160px; min-width:120px; } .crow .w { width:130px; flex:0 0 130px; } .crow .wk { flex:1 1 180px; max-width:260px; }
+.crow b { font-size:12px; } .crow .val { font:12px var(--mono); min-width:96px; text-align:right; }
+
+.conseqwrap { background:#121212; padding:8px 14px; } .foot { background:#000; padding:10px 14px; }
+.cline { display:flex; gap:10px; align-items:baseline; padding:2px 0; }
+.cline h3, .fcol h3 { flex:0 0 250px; font-size:10px; color:var(--dim); margin:0; letter-spacing:.02em; }
+.foot .cline h3 { flex-basis:190px; }
+.cline p { margin:0; font-size:14px; } .cline p.big { font-size:15px; }
+.gaprow { display:flex; align-items:center; gap:10px; justify-content:flex-end; font:11px var(--mono); } .gaprow input { width:170px; }
+body.expert .foot { display:flex; flex-wrap:wrap; gap:24px; justify-content:space-between; }
+.fcol h3 { margin-bottom:4px; } .fcol pre { margin:0; font:13px var(--mono); white-space:pre-wrap; } .fcol .note { margin:3px 0 0; max-width:640px; }
+.chk { margin:1px 0; font-size:11px; color:var(--soft); }
+
+.bottom { display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding:6px 12px; background:#292929; font-size:12px; color:var(--dim); }
+.intro { position:fixed; left:50%; top:84px; transform:translateX(-50%); width:min(640px, calc(100vw - 24px)); max-height:calc(100vh - 110px); overflow:auto;
+         background:rgba(18,28,51,.97); border:1.5px solid #598cf2; border-radius:10px; padding:18px; box-shadow:0 4px 28px rgba(0,0,0,.6); z-index:10; }
+.intro[hidden] { display:none; }
+.intro h2 { font-size:19px; margin:0 36px 10px 0; } .intro p { font-size:15px; margin:0 0 10px; } .intro ul { margin:0 0 10px; padding-left:20px; } .intro li { font-size:14px; color:#e6e6e6; margin-bottom:6px; }
+.intro li::marker { color:#ffd14d; } .intro .last { color:#8cf299; font-weight:600; font-size:14px; margin:0; }
+.xbtn { position:absolute; right:14px; top:14px; width:30px; height:30px; border-radius:50%; padding:0; font-weight:700; background:#4d4d4d; border:0; }
+dialog { background:#1c1c1c; color:var(--ink); border:1px solid #555; border-radius:10px; padding:0; width:min(760px, calc(100vw - 24px)); max-height:min(640px, calc(100vh - 40px)); }
+dialog::backdrop { background:rgba(0,0,0,.6); }
+dialog header { display:flex; justify-content:space-between; align-items:center; padding:14px 16px; border-bottom:1px solid var(--line); position:sticky; top:0; background:#1c1c1c; }
+dialog h2 { font-size:18px; margin:0; } #faqBody { padding:8px 16px 16px; } #faqBody h4 { font-size:14px; margin:14px 0 4px; } #faqBody p { margin:0; color:#d9d9d9; font-size:13px; }
+
+.scale { background:var(--panel); padding:14px 16px 16px; border-top:2px solid #000; }
+.scale h2 { font-size:16px; margin:0 0 4px; } .scale .lead { margin:0 0 10px; color:var(--soft); font-size:13px; max-width:900px; }
+.rungs { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px; } .rungs button.sel { background:#2a62c9; border-color:#4f86ea; }
+.sbarwrap { max-width:900px; margin-bottom:8px; } .sbar { position:relative; display:flex; height:26px; background:#000; border:1px solid #555; border-radius:4px; overflow:hidden; }
+.sout { background:rgba(255,115,102,.85); } .sback { background:rgba(255,115,102,.45); flex:1 1 auto; }
+.shalf { position:absolute; left:50%; top:-2px; bottom:-2px; width:3px; margin-left:-1.5px; background:var(--seen); }
+.slabels { display:flex; justify-content:space-between; font-size:11px; color:var(--dim); margin-top:2px; } .slabels span:nth-child(2) { color:var(--seen); }
+.scols { display:flex; flex-wrap:wrap; gap:24px; margin:10px 0 6px; } .scol { flex:1 1 320px; max-width:440px; }
+.scol h3 { font-size:10px; color:var(--dim); margin:0 0 4px; letter-spacing:.02em; }
+.snote { margin:6px 0 0; font-size:14px; max-width:900px; } .snote b { color:var(--sync); }
+
+@media (max-width:1099px) {
+  .grid { grid-template-columns:1fr 1fr; grid-template-areas:"C C" "Q Q" "F F" "L R"; }
+}
+@media (max-width:699px) {
+  html, body { font-size:14px; }
+  .grid { grid-template-columns:1fr; grid-template-areas:"C" "Q" "F" "L" "R"; }
+  .cline { display:block; padding:5px 0; } .cline h3 { margin-bottom:2px; }
+  .banner { display:block; } .banner b { display:block; margin-bottom:2px; }
+  button { padding:8px 12px; } .seg button { padding:8px 12px; } .rowbtn button { padding:6px 10px; }
+  .gaprow { justify-content:flex-start; }
+}
+
+/* v0.2.1: FAQ links */
+#faqBody p.faqlink { margin:4px 0 0; } #faqBody a { color:#56CCF2; }
+
+/* v0.3.0: IETF sections */
+.badge { font:700 10px var(--mono); color:#000; background:#ffd14d; border-radius:4px; padding:2px 6px; }
+.claim { padding:7px 12px; background:#16261a; color:#d9f2dc; font-size:13px; border-bottom:1px solid #000; } .claim b { color:var(--seen); }
+.more { background:var(--panel); padding:14px 16px 16px; border-top:2px solid #000; }
+.more h2 { font-size:16px; margin:0 0 4px; } .more .lead { margin:0 0 10px; color:var(--soft); font-size:13px; max-width:960px; }
+.fig { max-width:900px; } .fig svg { width:100%; height:auto; display:block; border-radius:6px; }
+.ncols { display:flex; flex-wrap:wrap; gap:24px; } .ncol { flex:1 1 360px; max-width:460px; } .ncol h3 { font-size:10px; color:var(--dim); margin:0 0 4px; }
+.ncol p { margin:6px 0; font-size:13px; } .ts { font-size:12px; color:var(--soft); }
+.ibar { position:relative; height:18px; background:#000; border:1px solid #555; border-radius:4px; margin-top:6px; }
+.iband { position:absolute; left:0; right:0; top:0; bottom:0; background:rgba(115,230,128,.18); }
+.imark { position:absolute; top:-3px; bottom:-3px; width:4px; margin-left:-2px; border-radius:2px; } .seenm { background:var(--seen); } .hidm { background:var(--hid); }
+.ilab { display:flex; justify-content:space-between; font:11px var(--mono); color:var(--dim); margin-top:2px; }
+#expBtns button.sel { background:#2a62c9; border-color:#4f86ea; }
+.ccls { display:flex; flex-wrap:wrap; gap:10px 24px; margin:10px 0; } .crec { flex:1 1 380px; font-size:12px; } .crec b { font-size:11px; color:var(--dim); display:block; }
+.flap { font:700 10px var(--mono); padding:1px 5px; border-radius:3px; color:#000; } .flap.yellow { background:#ffd14d; } .flap.red { background:var(--hid); } .flap.green { background:var(--seen); }
+.dl { margin:8px 0; } details summary { cursor:pointer; color:var(--soft); margin:6px 0; }
+.tablewrap { overflow-x:auto; } table.tt { border-collapse:collapse; font-size:12px; min-width:760px; }
+.tt th, .tt td { border-bottom:1px solid var(--line); padding:4px 8px; text-align:left; vertical-align:top; } .tt th { color:var(--dim); font-size:10px; font-weight:700; }
+.tt th.hidc { color:var(--hid); } .warnc { color:#ffd14d; } .pred td:nth-child(6) { max-width:380px; color:var(--soft); }
+
+</style>
+</head>
+<body class="plain carol">
+<header class="top">
+  <h1>Kevin's Backyard</h1><span class="ver" id="ver"></span><span class="badge" title="Nothing on this page has been measured. Every number is a prediction from the stated parameters.">MODELLED</span>
+  <span class="lab">TRY</span>
+  <button id="btnYard">The yard (100 m, 30 m)</button>
+  <button id="btnSwap" class="x">Swap the cables</button>
+  <button id="btnTwo" class="x">Equal cables, compensation off</button>
+  <button id="btnHide" class="primary" title="Add 4 microseconds of delay to one direction of the left cable. The round trip grows by 4, each end splits it in half, and a 2 microsecond clock error is hidden from both.">Hide a 2 &micro;s clock error</button>
+  <span class="spacer"></span>
+  <span class="seg" role="group" aria-label="Wording"><button id="segPlain" title="Everyday words, fewer controls">Plain</button><button id="segExpert" title="The PTP names and every slider. The mathematics is the same.">Expert</button></span>
+  <button id="btnPause">Pause</button>
+  <button id="btnRestart" title="Put everything back to how it starts">Restart</button>
+  <label class="tog" title="Show what neither computer can see for itself"><input type="checkbox" id="carol" checked><span id="carolT">Outside view</span></label>
+</header>
+<div class="claim"><b>What this shows.</b> The two ends of a link can agree and both be wrong, and only a third observer can see it. Here the third observer is the oscilloscope between the two lights. In TR-0096 (What Is a Link Flap?) it is the carrier, or witness.</div>
+<div class="banner" id="banner"><b id="bTitle"></b><span id="bText"></span></div>
+
+<main class="grid">
+  <section class="panel" id="panelL" aria-label="Left yard computer"></section>
+  <section class="centre">
+    <div class="cwrap"><canvas id="rig" role="img" aria-label="Animated diagram: an office computer sends the time over two cables to two yard computers; each flashes a light; an oscilloscope between them shows the gap between the flashes. The numbers are repeated in text below."></canvas></div>
+    <div class="controls">
+      <div class="crow"><b>Oscilloscope position</b><span class="note">left</span>
+        <input class="grow" type="range" id="scope" min="-1" max="1" step="0.01" aria-label="Oscilloscope position">
+        <span class="note">right</span><button id="btnMiddle">Middle</button><span class="val" id="scopeX"></span></div>
+      <div class="crow">
+        <span class="x" id="dT"></span><input class="x w" type="range" id="d" min="1" max="8" step="0.5" aria-label="Half the distance between the yard computers">
+        <span class="x" id="airT"></span><input class="x w" type="range" id="air" min="0.02" max="0.98" step="0.01" aria-label="Split on the air path">
+        <span id="speedT"></span><input class="w" type="range" id="speed" min="50" max="3000" step="10" aria-label="Animation speed">
+        <span class="pl note">Drag the oscilloscope, or use the slider above. Then press Hide a 2 &micro;s clock error at the top.</span></div>
+      <div class="crow x">
+        <label><input type="checkbox" id="comp"> PTP link-delay compensation</label>
+        <label><input type="checkbox" id="lock"> One convention for every path</label>
+        <span class="mono" id="kappaT"></span><input class="wk" type="range" id="kappa" min="-0.95" max="0.95" step="0.01" aria-label="kappa"></div>
+    </div>
+  </section>
+  <section class="panel" id="panelR" aria-label="Right yard computer"></section>
+  <section class="conseqwrap" aria-live="polite">
+    <div id="conseq"></div>
+    <div class="gaprow x"><span id="gapT"></span><input type="range" id="gap" min="-3000" max="3000" step="100" aria-label="True gap between the two events"></div>
+  </section>
+  <section class="foot" id="foot" aria-live="polite"></section>
+</main>
+
+<section class="scale" id="scale" aria-labelledby="scaleH">
+  <h2 id="scaleH">Scale it up: one round trip, from a back yard to the Moon</h2>
+  <p class="lead">The rig above can only time there-and-back. Make the link longer and nothing about that changes, except the size of the clock error that can hide inside it. Pick a distance, then slide how the round trip really divides between the way out and the way back.</p>
+  <div class="rungs" id="rungs" role="group" aria-label="Distance"></div>
+  <div class="sbarwrap" aria-hidden="true">
+    <div class="sbar"><div class="sout" id="sOut"></div><div class="sback" id="sBack"></div><div class="shalf" title="What each end assumes: half each way"></div></div>
+    <div class="slabels"><span>out</span><span>each end assumes half</span><span>back</span></div>
+  </div>
+  <div class="crow">
+    <b>How the round trip really divides</b><span class="note">mostly back</span>
+    <input class="grow" type="range" id="share" min="1" max="99" step="1" aria-label="Share of the round trip spent going out">
+    <span class="note">mostly out</span><button id="shareHalf">Half each way</button><span class="val" id="shareV"></span>
+  </div>
+  <div class="scols">
+    <div class="scol"><h3>WHAT EACH END CAN MEASURE</h3><div id="sSeen"></div></div>
+    <div class="scol"><h3>WHAT IS REALLY HAPPENING (OUTSIDE VIEW)</h3><div id="sHid"></div></div>
+  </div>
+  <p class="snote" id="sNote" aria-live="polite"></p>
+  <p class="snote x mono">rtt = 2 L / v (measured) &nbsp; offset reported = 0 for every split &nbsp; real error &theta; = (s &minus; &frac12;) &middot; rtt, |&theta;| &le; rtt / 2.</p>
+</section>
+
+
+<section class="more" id="testbed" aria-labelledby="tbH">
+  <h2 id="tbH">The testbed, as a link-flap harness</h2>
+  <p class="lead">The same rig, drawn the way TR-0096 Chapter 5 draws a harness. Each direction of each link is separate, because the faults that matter here touch one direction only. The observation points P0 to P6 are TR-0096's. The oscilloscope is P6: it reads the outcome, and it takes part in no protocol.</p>
+  <div class="fig" id="testbedFig"></div>
+</section>
+
+<section class="more" id="ntp" aria-labelledby="ntpH">
+  <h2 id="ntpH">NTP view: the four timestamps, and the most they can say</h2>
+  <p class="lead">Each yard computer's clock-setting exchange, written as NTP writes it. Theta-hat is the offset estimate; delta is the round trip less the turnaround. With delays that cannot be negative, the true offset must lie within delta/2 of theta-hat. Where inside that band it lies depends on the hidden split. This section follows the rig above: press Hide a 2 &micro;s clock error and watch the red mark move while the green one stays put.</p>
+  <div class="ncols" id="ntpCols"></div>
+  <p class="snote" id="ntpScope"></p>
+</section>
+
+<section class="more" id="exp" aria-labelledby="expH">
+  <h2 id="expH">Experiments over time: flaps, one-way cuts and a grandmaster switch</h2>
+  <p class="lead">Each experiment runs for sixteen sync intervals. Port states follow IEEE 1588; each transition is recorded with its evidence (TR-0096 Chapter 3) and classified mechanically (Section 3.8). The downloads are TR-0096 Appendix B trace files, so any tool that reads that format can check these results.</p>
+  <div class="rungs" id="expBtns" role="group" aria-label="Experiment"></div>
+  <p class="snote" id="expClaim" aria-live="polite"></p>
+  <div class="fig" id="expChart"></div>
+  <div class="ccls" id="expClass"></div>
+  <div class="crow dl"><b>Download this run</b><button id="dlTrace">trace.jsonl (TR-0096 Appendix B)</button><button id="dlSamples">samples.jsonl (one line per interval)</button><button id="dlManifest">manifest.json</button><button id="dlDesc">ptp-slave.desc</button></div>
+  <details><summary>Every interval, as a table</summary><div class="tablewrap" id="expTable"></div></details>
+</section>
+
+<section class="more" id="pred" aria-labelledby="predH">
+  <h2 id="predH">Predictions: what Kevin's oscilloscope will read</h2>
+  <p class="lead">The rig has not been built. These are written down before it is. Two things are exact: anything that depends only on geometry, and the statement that neither yard computer's report changes. Everything else depends on four quantities no end of either link can see: C (the cables), P (the timestamping), Z (the LEDs and photodiodes) and Q (the scope's two channels). The swaps below separate C and Q. P and Z travel together inside one box, and no swap separates them.</p>
+  <div class="crow"><b>Lights apart, half</b><input class="w" type="range" id="pd" min="1" max="10" step="0.5" value="5" aria-label="d"><span class="val" id="pdV"></span>
+    <b>Extra fibre, one way</b><input class="w" type="range" id="pext" min="1" max="100" step="1" value="20" aria-label="extra fibre"><span class="val" id="pextV"></span>
+    <b>Oscillator error</b><input class="w" type="range" id="pppb" min="1" max="500" step="1" value="50" aria-label="oscillator"><span class="val" id="pppbV"></span>
+    <button id="dlPred">Download the prediction sheet (.md)</button></div>
+  <div class="tablewrap" id="predTable"></div>
+  <p class="snote">Run your own: <span class="mono">node cli/kevins-backyard.js template &gt; mine.json</span>, edit the file, then <span class="mono">node cli/kevins-backyard.js run mine.json --out results</span>. Node.js only, no packages, no network.</p>
+</section>
+
+<footer class="bottom">
+  <button id="btnWhat">What is this screen?</button>
+  <button id="btnFAQ">FAQ</button>
+  <span>Questions people ask about this screen, with the answers.</span>
+  <span class="spacer"></span>
+  <span>After an experiment proposed by Kevin Stanton (4 December 2026), named with his permission &middot; MODELLED, not measured &middot; D&AElig;D&AElig;LUS &middot; Kevin's Backyard</span>
+</footer>
+
+<div class="intro" id="intro" role="dialog" aria-labelledby="introH">
+  <button class="xbtn" id="introX" aria-label="Close">&#x2715;</button>
+  <h2 id="introH">The rig: three computers, two cables, two lights</h2>
+  <p>The office computer (bottom) has the master clock. It sets the clocks of two computers in the yard, over two cables: a long one on the left, a short one on the right. Engineers call the office computer the TT (time transmitter), the yard computers TRs (time receivers), and the way the clocks are set PTP, Precision Time Protocol.</p>
+  <ul>
+    <li>The dots on the cables are the messages that set the clocks. Each yard computer goes through the same five steps (the five boxes in its panel); the one on the short cable finishes first.</li>
+    <li>Each yard computer flashes a light once a second. The box at the top, the oscilloscope, sits between the two lights and shows the gap between the two flashes. Zero means they flashed together. You can drag it sideways.</li>
+    <li>Green numbers: what that computer can measure for itself. Red numbers: what is really happening, which it cannot see.</li>
+    <li>Plain / Expert switches between everyday words and the engineers' names with every slider. The mathematics is the same.</li>
+  </ul>
+  <p class="last">Things to do. 1: see that the gap at the top is zero: it works. 2: on the left, the round trip is 1000 and it assumes 500 each way: it can only time there-and-back. 3: press &lsquo;Hide a 2 &micro;s clock error&rsquo;: 4 &micro;s of delay goes into one direction of the left cable, the gap jumps to 2000, and both yard computers still say their clocks are right. 4: read the two lines under the sliders: the one-way latency a trace would report, and which of two events came first.</p>
+</div>
+
+<dialog id="faq" aria-labelledby="faqH">
+  <header><h2 id="faqH">Questions people ask</h2><button id="faqX">Close</button></header>
+  <div id="faqBody"></div>
+</dialog>
+
+<script>
+// model.js -- Kevin's Backyard (web), DAEDAELUS. v0.2.0, 02026-DEC-09 (v0.1.0, 02026-DEC-07: the yard).
+// A line-for-line port of RigModel.swift from the DAEDAELUS Mac rig app, v0.8.2.
+// All times in nanoseconds. The office clock (TT) is the reference.
+//
+// One link (office <-> yard over one cable):
+//   out  = eps * RTT0 + max(hid, 0)        office -> yard
+//   back = (1 - eps) * RTT0 + max(-hid, 0) yard -> office
+//   RTT  = out + back                      the only thing either end can measure
+//   theta = out - RTT/2   (PTP compensating)   or   theta = out   (compensation off)
+//   theta is how far the yard clock is behind the office clock. Neither end can see it.
+// The air path between the two yard computers (distance 2d, detector at x = s*d from the middle):
+//   airL = 2 * epsAir * (d + x) / c        left light  -> detector
+//   airR = 2 * (1 - epsAir) * (d - x) / c  right light -> detector
+// What the oscilloscope shows:
+//   te = (thetaL - thetaR) + (airL - airR)
+//
+// Keep this file in step with RigModel.swift. test/model.test.js runs the same seven
+// identities the Mac app shows in its footer; both must pass before either is released.
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.Rig = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+  var nsPerMCable = 5.0;          // Cat 5, about two thirds of c
+  var nsPerMAir = 3.33564095;     // 1/c
+  var turnaround = 120.0;
+  var tSync = 100.0;
+
+  function defaults() {
+    return { lenL: 100, lenR: 30, epsL: 0.5, epsR: 0.5, epsAir: 0.5, hidL: 0, hidR: 0, d: 5,
+             scope: 0, compensate: true, lockGauge: false, kappa: 0, evGap: 1000 };
+  }
+  function clampEps(e) { return Math.min(0.999, Math.max(0.001, e)); }
+
+  function link(r0, eps, hid, comp) {
+    var out = eps * r0 + Math.max(hid, 0);
+    var back = (1 - eps) * r0 + Math.max(-hid, 0);
+    var rtt = out + back;
+    var theta = comp ? out - rtt / 2 : out;
+    var t1 = tSync;
+    var t2True = t1 + out;
+    var t3True = t2True + turnaround;
+    var t4 = t3True + back;
+    var t2Read = t2True - theta;
+    var t3Read = t3True - theta;
+    var offset = ((t2Read - t1) - (t4 - t3Read)) / 2;
+    return { rtt0: r0, eps: eps, out: out, back: back, rtt: rtt, mean: rtt / 2, theta: theta,
+             offsetPTP: offset, t1: t1, t2True: t2True, t3True: t3True, t4: t4,
+             t2Read: t2Read, t3Read: t3Read };
+  }
+
+  function derive(p) {
+    var r0L = 2 * nsPerMCable * p.lenL;
+    var r0R = 2 * nsPerMCable * p.lenR;
+    var eL = p.epsL, eR = p.epsR, eA = p.epsAir;
+    if (p.lockGauge) {
+      var shift = p.kappa * p.d * nsPerMAir;
+      eL = 0.5 + shift / r0L;
+      eR = 0.5 - shift / r0R;
+      eA = (1 - p.kappa) / 2;
+    }
+    eL = clampEps(eL); eR = clampEps(eR); eA = clampEps(eA);
+    var l = link(r0L, eL, p.hidL, p.compensate);
+    var r = link(r0R, eR, p.hidR, p.compensate);
+    var x = p.scope * p.d;
+    var airL = 2 * eA * (p.d + x) * nsPerMAir;
+    var airR = 2 * (1 - eA) * (p.d - x) * nsPerMAir;
+    var dTheta = l.theta - r.theta;
+    var te = dTheta + airL - airR;
+    // te(x) = dTheta + (2x + 2d(2 epsAir - 1)) / c ; solve te = 0 for x
+    var x0 = -(dTheta / nsPerMAir + 2 * p.d * (2 * eA - 1)) / 2;
+    var s0 = x0 / p.d;
+    var sZero = Math.abs(s0) <= 1 ? s0 : null;
+    var lowTheta = Math.min(l.theta, r.theta);
+    var tSecond = Math.max(l.t4, r.t4) + 300 + Math.max(0, -lowTheta);
+    var fireL = tSecond + l.theta;
+    var fireR = tSecond + r.theta;
+    var arrL = fireL + airL;
+    var arrR = fireR + airR;
+    var cycle = Math.max(arrL, arrR) + 700;
+    return { left: l, right: r, epsAir: eA, airL: airL, airR: airR, te: te, sZero: sZero,
+             tSecond: tSecond, fireL: fireL, fireR: fireR, arrL: arrL, arrR: arrR, cycle: cycle };
+  }
+
+  // 0 waiting, 1 time message in flight or being turned round, 2 reply in flight, 3 clock set, 4 light on
+  function phase(t, ls, fire) {
+    if (t < ls.t1) return 0;
+    if (t < ls.t3True) return 1;
+    if (t < ls.t4) return 2;
+    if (t < fire) return 3;
+    return 4;
+  }
+
+  // What a system that trusts the two clocks would conclude.
+  //   One-way latency as a trace reports it = receive stamp - send stamp.
+  //   Ordering test: one event in each yard computer; the left one really happens evGap after the right one.
+  //     gapStamp = evGap - (thetaL - thetaR)      gapScope = evGap + (airL - airR)
+  //   All gaps are (left minus right); positive = the right one first.
+  function consequence(p, st) {
+    var l = st.left, r = st.right;
+    return { traceOutL: l.t2Read - l.t1, traceBackL: l.t4 - l.t3Read,
+             traceOutR: r.t2Read - r.t1, traceBackR: r.t4 - r.t3Read,
+             gapTrue: p.evGap, gapStamp: p.evGap - (l.theta - r.theta),
+             gapScope: p.evGap + (st.airL - st.airR) };
+  }
+
+  // The identities the rig must satisfy. Shown live in the Expert footer.
+  function selfChecks() {
+    var out = [], tol = 1e-6, i, j, p, st;
+    var ok1 = true, pairs = [[100, 30], [30, 100], [150, 10], [42, 42]];
+    for (i = 0; i < pairs.length; i++) {
+      p = defaults(); p.lenL = pairs[i][0]; p.lenR = pairs[i][1];
+      if (Math.abs(derive(p).te) > tol) ok1 = false;
+    }
+    out.push(['All splits one half: gap = 0 at the middle, whatever the cable lengths', ok1]);
+
+    var ok2 = true;
+    for (i = 0; i <= 12; i++) for (j = 0; j <= 8; j++) {
+      p = defaults(); p.lockGauge = true; p.kappa = -0.9 + 0.15 * i; p.scope = -1 + 0.25 * j;
+      var want = 2 * p.scope * p.d * nsPerMAir;
+      if (Math.abs(derive(p).te - want) > tol) ok2 = false;
+    }
+    out.push(['One convention for every path: gap = 2x/c for every kappa (gauge invariance)', ok2]);
+
+    var ok3 = true;
+    for (i = 0; i <= 9; i++) {
+      p = defaults(); p.epsL = 0.05 + 0.1 * i; p.hidR = -1500; st = derive(p);
+      if (Math.abs(st.left.rtt - 1000) > tol) ok3 = false;
+      if (Math.abs(st.left.offsetPTP) > tol) ok3 = false;
+      if (Math.abs(st.right.offsetPTP) > tol) ok3 = false;
+    }
+    out.push(['Each end sees the same round trip and PTP offset 0, whatever the split or hidden delay', ok3]);
+
+    p = defaults(); p.hidL = 4000; st = derive(p);
+    out.push(['4000 ns hidden one way: both ends read offset 0, the oscilloscope reads 2000 ns',
+              Math.abs(st.te - 2000) < tol && Math.abs(st.left.offsetPTP) < tol]);
+
+    p = defaults(); p.lenL = 30; p.compensate = false;
+    var ok5a = Math.abs(derive(p).te) < tol;
+    p.epsL = 0.6; p.epsR = 0.4; st = derive(p);
+    var ok5b = Math.abs(st.left.rtt - st.right.rtt) < tol && Math.abs(st.te - 60) < tol;
+    out.push(['Equal round trips, compensation off: gap = 0 only if the two splits are equal', ok5a && ok5b]);
+
+    var ok6 = true;
+    for (i = 0; i <= 16; i++) for (j = 0; j <= 4; j++) {
+      p = defaults(); p.hidL = -4000 + 500 * i; p.epsL = 0.1 + 0.2 * j; st = derive(p);
+      var c6 = consequence(p, st), half = st.left.rtt / 2;
+      if (Math.abs(c6.traceOutL - half) > tol) ok6 = false;
+      if (Math.abs(c6.traceBackL - half) > tol) ok6 = false;
+    }
+    out.push(['One-way latency from the two timestamps is half the round trip, both ways, whatever is hidden', ok6]);
+
+    p = defaults();
+    var c7a = consequence(p, derive(p));
+    p.hidL = 4000;
+    var c7b = consequence(p, derive(p));
+    out.push(["4000 ns hidden: two events 1000 ns apart are stamped in the opposite order to the oscilloscope's",
+              Math.abs(c7a.gapStamp - 1000) < tol && Math.abs(c7a.gapScope - 1000) < tol &&
+              Math.abs(c7b.gapStamp + 1000) < tol && Math.abs(c7b.gapScope - 1000) < tol]);
+    return out;
+  }
+
+  // ---- Scale (v0.2.0, web only for now; to move into the shared Swift library) ----
+  // One link, from a back yard to the Moon. The round trip is measured exactly by one clock.
+  // How it divides between the way out and the way back cannot be measured. Each end assumes half.
+  //   rtt   = 2 * metres * nsPerM            share = fraction of rtt spent going out (unknowable)
+  //   theta = share * rtt - rtt / 2         the real clock error; PTP reports 0 for every share
+  //   largest hidden error = rtt / 2        (share at 0 or 1)
+  // It reuses link() unchanged: scaleLink(rung, share) = link(rtt, share, 0, true).
+  var RUNGS = [
+    { key: 'yard',  name: 'A back yard',               metres: 100,       nsPerM: nsPerMCable, medium: 'cable',
+      note: 'The rig above. A cable across a yard.' },
+    { key: 'dc',    name: 'Across a datacenter',       metres: 2000,      nsPerM: nsPerMCable, medium: 'fibre',
+      note: 'Two kilometres of fibre between buildings on one campus.' },
+    { key: 'metro', name: 'Across a city',             metres: 80000,     nsPerM: nsPerMCable, medium: 'fibre',
+      note: 'Eighty kilometres of metro fibre.' },
+    { key: 'wan',   name: 'One cloud region to another', metres: 1000000, nsPerM: nsPerMCable, medium: 'fibre',
+      note: 'A thousand kilometres of long-haul fibre.' },
+    { key: 'geo',   name: 'Up to a geostationary satellite', metres: 35786000, nsPerM: nsPerMAir, medium: 'radio',
+      note: 'Straight up, 35,786 km, at the speed of light.' },
+    { key: 'moon',  name: 'To the Moon',               metres: 384400000, nsPerM: nsPerMAir, medium: 'light',
+      note: 'A laser pulse to a reflector on the Moon and back.' }
+  ];
+  function rungs() { return RUNGS.slice(); }
+  function scaleLink(rung, share) { return link(2 * rung.metres * rung.nsPerM, clampEps(share), 0, true); }
+  function scaleChecks() {
+    var out = [], tol = 1e-9, i, j, ok1 = true, ok2 = true, ok3 = true;
+    for (i = 0; i < RUNGS.length; i++) for (j = 1; j <= 99; j++) {
+      var r = RUNGS[i], s = j / 100, l = scaleLink(r, s), rtt = 2 * r.metres * r.nsPerM;
+      if (Math.abs(l.rtt - rtt) > tol * rtt) ok1 = false;
+      if (Math.abs(l.offsetPTP) > tol * rtt) ok2 = false;
+      if (Math.abs(l.theta - (s - 0.5) * rtt) > tol * rtt || Math.abs(l.theta) > rtt / 2) ok3 = false;
+    }
+    out.push(['Scale: every rung measures the same round trip whatever the split', ok1]);
+    out.push(['Scale: every rung, every split, PTP reports offset 0', ok2]);
+    out.push(['Scale: the real clock error is (share - 1/2) x round trip, never more than half the round trip', ok3]);
+    return out;
+  }
+  // Times for people: ns, us, ms or s, three significant figures.
+  function fmtTime(ns) {
+    var a = Math.abs(ns), sgn = ns < 0 ? '-' : '';
+    function f(v) { return v >= 100 ? v.toFixed(0) : v >= 10 ? v.toFixed(1) : v.toFixed(2); }
+    if (a < 1e3) return sgn + f(a) + ' ns';
+    if (a < 1e6) return sgn + f(a / 1e3) + ' \u00b5s';
+    if (a < 1e9) return sgn + f(a / 1e6) + ' ms';
+    return sgn + f(a / 1e9) + ' s';
+  }
+
+  return { version: '0.2.0', modelOf: "Mac rig app 0.8.2", nsPerMCable: nsPerMCable, nsPerMAir: nsPerMAir,
+           defaults: defaults, link: link, derive: derive, phase: phase,
+           consequence: consequence, selfChecks: selfChecks,
+           rungs: rungs, scaleLink: scaleLink, scaleChecks: scaleChecks, fmtTime: fmtTime };
+});
+
+</script>
+<script>
+// scenarios.js -- Kevin's Backyard (web + command line), DAEDAELUS. v0.3.0, 02026-DEC-11.
+// Everything here is MODELLED. Nothing in this file has been measured: Kevin's backyard rig has not
+// been built yet. Each function predicts what an instrument WOULD show, from stated parameters.
+//
+// Builds on model.js (the line-for-line port of the Mac app's RigModel.swift) and does not change it.
+// All times in nanoseconds. Reference = the office clock of grandmaster A.
+//
+// Conventions
+//   E   = how far a yard clock is BEHIND the reference (hidden from every end of every link).
+//   A fresh two-way exchange over a path (out, back) with a grandmaster that is itself g behind
+//   the reference sets  E = g + out - (out + back)/2.   The yard then reports offset 0.
+//   te  = what the oscilloscope between the two lights reads = (E_L - E_R) + (airL - airR).
+//
+// The seven things added in v0.3.0 (IETF review list, 02026-DEC-11):
+//   1 ntpView        four timestamps, theta-hat, delta, and the interval the true offset must lie in
+//   2 flap           a link goes down and returns with a different one-way delay (TR-0096 disturbance D12)
+//   3 cut            one direction only fails (TR-0096 D4): out (office->yard) or back (yard->office)
+//   4 gmSwitch       a yard computer changes grandmaster mid-run; the clock steps; event order can invert
+//   5 trace export   TR-0096 Appendix B JSON lines (transitions) + per-epoch samples + a manifest
+//   6 predictions    the pre-registered prediction sheet for the rig Kevin would build
+//   7 classify       TR-0096 section 3.8 run over the trace: flaps, conformance, evidence, colour
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./model.js'));
+  else root.Backyard = factory(root.Rig);
+})(typeof self !== 'undefined' ? self : this, function (Rig) {
+  'use strict';
+  var C_NS_PER_M = Rig.nsPerMAir;      // 1/c in ns per metre
+  var VERSION = '0.3.0';
+
+  // ---------------------------------------------------------------- 1. NTP view
+  // The four timestamps of one exchange, read on the clocks as they stand after the exchange.
+  //   theta-hat = ((T2 - T1) + (T3 - T4)) / 2       (yard minus office, as NTP writes it)
+  //   delta     = (T4 - T1) - (T3 - T2)              (round trip less the turnaround)
+  // With non-negative one-way delays the true offset lies in [theta-hat - delta/2, theta-hat + delta/2].
+  // That interval is all the exchange can say. Where in it the truth sits is the hidden split.
+  function ntpOf(ls) {
+    var T1 = ls.t1, T2 = ls.t2Read, T3 = ls.t3Read, T4 = ls.t4;
+    var thetaHat = ((T2 - T1) + (T3 - T4)) / 2;
+    var delta = (T4 - T1) - (T3 - T2);
+    var trueOffset = -ls.theta;                    // yard minus office
+    var lo = thetaHat - delta / 2, hi = thetaHat + delta / 2;
+    return { T1: T1, T2: T2, T3: T3, T4: T4, thetaHat: thetaHat, delta: delta, lo: lo, hi: hi,
+             trueOffset: trueOffset, inside: trueOffset >= lo - 1e-9 && trueOffset <= hi + 1e-9,
+             used: delta > 0 ? Math.abs(trueOffset - thetaHat) / (delta / 2) : 0 };
+  }
+  function ntpView(p) {
+    var st = Rig.derive(p), L = ntpOf(st.left), R = ntpOf(st.right);
+    var air = st.airL - st.airR;
+    // The scope gap can be anywhere in air +/- (deltaL + deltaR)/2 for all either exchange can tell.
+    return { left: L, right: R, te: st.te, scopeLo: air - (L.delta + R.delta) / 2,
+             scopeHi: air + (L.delta + R.delta) / 2 };
+  }
+
+  // ---------------------------------------------------------------- paths and grandmasters
+  function pathOf(lenM, nsPerM, eps, hid) {
+    var r0 = 2 * nsPerM * lenM;
+    var out = eps * r0 + Math.max(hid, 0), back = (1 - eps) * r0 + Math.max(-hid, 0);
+    return { lenM: lenM, nsPerM: nsPerM, eps: eps, hid: hid, out: out, back: back, rtt: out + back };
+  }
+
+  // ---------------------------------------------------------------- port descriptions (TR-0096 Appendix A)
+  var DESC_SLAVE = [
+    '# PTP slave-only port of a yard computer, as Kevin\'s Backyard models it',
+    'link ptp-slave',
+    'provenance MODELLED from IEEE 1588-2019 port states; no instrument here has observed them',
+    '# service predicate: the yard clock is being corrected by a full two-way exchange with a grandmaster',
+    'state SLAVE in',
+    'state UNCALIBRATED',
+    'state LISTENING',
+    'state HOLDOVER -- LISTENING with the clock free-running after an announce-receipt timeout',
+    'state FAULTY',
+    'edge SLAVE FAULTY down -- link event',
+    'edge SLAVE HOLDOVER down -- announce-receipt timeout',
+    'edge SLAVE UNCALIBRATED side -- grandmaster change',
+    'edge FAULTY LISTENING side',
+    'edge LISTENING UNCALIBRATED up',
+    'edge HOLDOVER UNCALIBRATED up',
+    'edge UNCALIBRATED SLAVE up',
+    'edge HOLDOVER SLAVE skip -- resume without recalibration'
+  ].join('\n');
+  var DESC_MASTER = [
+    '# PTP master port of the office computer',
+    'link ptp-master',
+    'provenance MODELLED from IEEE 1588-2019 port states',
+    'state MASTER in',
+    'state FAULTY',
+    'state LISTENING',
+    'state PRE_MASTER',
+    'edge MASTER FAULTY down -- link event',
+    'edge FAULTY LISTENING side',
+    'edge LISTENING PRE_MASTER up',
+    'edge PRE_MASTER MASTER up'
+  ].join('\n');
+  function parseDesc(text) {
+    var d = { link: '', provenance: '', states: {}, inService: {}, edges: {} };
+    text.split('\n').forEach(function (raw) {
+      var line = raw.replace(/--.*$/, '').trim();
+      if (!line || line[0] === '#') return;
+      var w = line.split(/\s+/);
+      if (w[0] === 'link') d.link = w[1];
+      else if (w[0] === 'provenance') d.provenance = w[1];
+      else if (w[0] === 'state') { d.states[w[1]] = true; if (w[2] === 'in') d.inService[w[1]] = true; }
+      else if (w[0] === 'edge') d.edges[w[1] + '>' + w[2]] = w[3];
+    });
+    return d;
+  }
+
+  // ---------------------------------------------------------------- 2-4. the epoch engine
+  // One epoch = one sync interval. Events are listed by the epoch at which they take effect.
+  //   {at, type:'flap', link:'L'|'R', down:n, dHid:ns, dLen:m}   both directions down for n epochs;
+  //        on return the path has dHid more one-way delay (out if > 0, back if < 0) and dLen more metres
+  //   {at, type:'cut', link, dir:'out'|'back', len:n}            one direction only, for n epochs
+  //   {at, type:'path', link, dHid, dLen}                        path changes with no outage
+  //   {at, type:'gm', link, to:'A'|'B'}                          the yard computer changes grandmaster
+  function defaultsScenario() {
+    return { rig: Rig.defaults(), epochs: 16, syncNs: 1e9, announceTimeout: 3, resumeSkip: false,
+             driftPpb: { L: 0, R: 0 }, gm: { A: { offset: 0 }, B: { offset: 6, lenM: null } },   // offset = how far that grandmaster is BEHIND the reference
+             evGap: 1000, events: [], name: 'custom' };
+  }
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+
+  function run(scIn) {
+    var sc = clone(scIn), p = sc.rig, ns = Rig.nsPerMCable;
+    var st0 = Rig.derive(p);                      // air path and starting splits as the main screen has them
+    var air = st0.airL - st0.airR;
+    var sides = {
+      L: { path: pathOf(p.lenL, ns, st0.left.eps, p.hidL), gm: 'A' },
+      R: { path: pathOf(p.lenR, ns, st0.right.eps, p.hidR), gm: 'A' }
+    };
+    var trace = [], samples = [], seq = { L: { yard: 0, office: 0 }, R: { yard: 0, office: 0 } };
+    function rec(link, end, from, to, basis, k, label, x) {
+      var r = { link: link === 'L' ? 'office:left' : 'office:right', end: end,
+                desc: end === 'yard' ? 'ptp-slave.desc@1' : 'ptp-master.desc@1',
+                seq: ++seq[link][end], from: from, to: to, basis: basis, label: label || 'spontaneous',
+                txn_open: false, x: x || {} };
+      r.x.epoch = k; trace.push(r);
+    }
+    function gmOffset(name) { return sc.gm[name] ? sc.gm[name].offset : 0; }
+    function gmPath(side) {
+      var s = sides[side];
+      if (s.gm === 'B' && sc.gm.B && sc.gm.B.lenM != null)
+        return pathOf(sc.gm.B.lenM, ns, s.path.eps, s.path.hid);
+      return s.path;
+    }
+    ['L', 'R'].forEach(function (k) {
+      var s = sides[k], pa = gmPath(k);
+      s.yard = 'SLAVE'; s.office = 'MASTER';
+      s.E = gmOffset(s.gm) + pa.out - pa.rtt / 2; s.mStored = pa.rtt / 2;
+      s.down = 0; s.cut = null; s.cutLeft = 0; s.silent = 0; s.reported = 0;
+    });
+    for (var k = 0; k < sc.epochs; k++) {
+      sc.events.filter(function (e) { return e.at === k; }).forEach(function (e) {
+        var s = sides[e.link], lab = e.label || 'injected';
+        if (e.type === 'flap') {
+          s.down = e.down || 1; s.pending = { dHid: e.dHid || 0, dLen: e.dLen || 0 };
+          rec(e.link, 'yard', s.yard, 'FAULTY', 'link_event', k, lab); s.yard = 'FAULTY';
+          rec(e.link, 'office', s.office, 'FAULTY', 'link_event', k, lab); s.office = 'FAULTY';
+        } else if (e.type === 'cut') {
+          s.cut = e.dir; s.cutLeft = e.len || 1; s.silent = 0; s.cutLabel = lab;
+        } else if (e.type === 'path') {
+          s.path = pathOf(s.path.lenM + (e.dLen || 0), ns, s.path.eps, s.path.hid + (e.dHid || 0));
+        } else if (e.type === 'gm') {
+          if (s.yard === 'SLAVE') { rec(e.link, 'yard', 'SLAVE', 'UNCALIBRATED', 'frame', k, lab, { gm: e.to }); s.yard = 'UNCALIBRATED'; }
+          s.gm = e.to;
+        }
+      });
+      ['L', 'R'].forEach(function (side) {
+        var s = sides[side], pa, drift = (sc.driftPpb[side] || 0) * 1e-9 * sc.syncNs, basis = null;
+        if (s.down > 0) {                                  // link down both ways: clock free-runs
+          s.E += drift; s.reported = null; s.down -= 1; s.basis = null;
+          if (s.down === 0) {                              // it comes back with the changed path
+            s.path = pathOf(s.path.lenM + s.pending.dLen, ns, s.path.eps, s.path.hid + s.pending.dHid);
+            rec(side, 'office', 'FAULTY', 'LISTENING', 'link_event', k); rec(side, 'office', 'LISTENING', 'PRE_MASTER', 'frame', k);
+            rec(side, 'office', 'PRE_MASTER', 'MASTER', 'frame', k); s.office = 'MASTER';
+            rec(side, 'yard', 'FAULTY', 'LISTENING', 'link_event', k); s.yard = 'LISTENING'; s.returning = true;
+          }
+          return;
+        }
+        pa = gmPath(side);
+        if (s.cut === 'out') {                             // no Sync, no Announce reach the yard
+          s.E += drift; s.silent += 1; s.reported = null;
+          if (s.yard === 'SLAVE' && s.silent >= sc.announceTimeout) {
+            rec(side, 'yard', 'SLAVE', 'HOLDOVER', 'GUESS', k, s.cutLabel, { why: 'announce-receipt timeout' }); s.yard = 'HOLDOVER';
+          }
+        } else if (s.cut === 'back') {                     // Sync arrives; Delay_Resp never comes back
+          s.E = gmOffset(s.gm) + pa.out - s.mStored;       // servo uses the stale mean path delay
+          s.reported = 0; basis = 'inferred';
+        } else {                                           // full exchange
+          if (s.yard === 'LISTENING' || s.yard === 'HOLDOVER' || s.yard === 'UNCALIBRATED') {
+            if (s.yard === 'HOLDOVER' && sc.resumeSkip) rec(side, 'yard', 'HOLDOVER', 'SLAVE', 'frame', k);
+            else {
+              if (s.yard !== 'UNCALIBRATED') rec(side, 'yard', s.yard, 'UNCALIBRATED', 'frame', k);
+              rec(side, 'yard', 'UNCALIBRATED', 'SLAVE', 'frame', k);
+            }
+            s.yard = 'SLAVE';
+          }
+          s.E = gmOffset(s.gm) + pa.out - pa.rtt / 2; s.mStored = pa.rtt / 2; s.reported = 0; basis = 'frame';
+        }
+        if (s.cut && --s.cutLeft <= 0) { s.cut = null; s.silent = 0; }
+        s.basis = basis;
+      });
+      var dE = sides.L.E - sides.R.E, te = dE + air;
+      var gapStamp = sc.evGap - dE, gapScope = sc.evGap + air;
+      samples.push({ epoch: k, te: te,
+        L: { yard: sides.L.yard, office: sides.L.office, E: sides.L.E, reported: sides.L.reported, gm: sides.L.gm,
+             out: gmPath('L').out, back: gmPath('L').back, basis: sides.L.basis || null },
+        R: { yard: sides.R.yard, office: sides.R.office, E: sides.R.E, reported: sides.R.reported, gm: sides.R.gm,
+             out: gmPath('R').out, back: gmPath('R').back, basis: sides.R.basis || null },
+        gapStamp: gapStamp, gapScope: gapScope, inverted: (gapStamp > 0) !== (gapScope > 0) });
+    }
+    return { name: sc.name, scenario: scIn, samples: samples, trace: trace,
+             classification: { L: classify(trace, 'office:left'), R: classify(trace, 'office:right') } };
+  }
+
+  // ---------------------------------------------------------------- 7. TR-0096 section 3.8, mechanically
+  var GRADE = { link_event: 'direct', frame: 'direct', carrier: 'corroborated', operator: 'corroborated',
+                count: 'inferred', reach: 'inferred', GUESS: 'suspected', none: 'unknown' };
+  function classify(trace, linkId) {
+    var out = {};
+    ['yard', 'office'].forEach(function (end) {
+      out[end] = classifyEnd(trace.filter(function (r) { return r.link === linkId && r.end === end; }),
+                             parseDesc(end === 'yard' ? DESC_SLAVE : DESC_MASTER));
+    });
+    return out;
+  }
+  // Bring your own trace (TR-0096 5.6): any description text, any records of ONE link end.
+  function classifyEnd(records, d) {
+      var recs = records.slice().sort(function (a, b) { return a.seq - b.seq; });
+      var flaps = [], open = null, G = 0;
+      recs.forEach(function (r) {
+        var from = d.states[r.from] ? r.from : 'UNKNOWN', to = d.states[r.to] ? r.to : 'UNKNOWN';
+        var kind = d.edges[from + '>' + to];
+        var conforming = !!kind && kind !== 'skip';
+        var grade = GRADE[r.basis] || 'unknown';
+        if (grade === 'suspected') G += 1;
+        if (!open && d.inService[from] && !d.inService[to]) open = { path: [from], steps: [], nonconf: 0, G: 0, startEpoch: r.x ? r.x.epoch : null };
+        if (open) {
+          open.path.push(to); open.steps.push({ from: from, to: to, kind: kind || 'undescribed', conforming: conforming, grade: grade });
+          if (!conforming) open.nonconf += 1;
+          if (grade === 'suspected') open.G += 1;
+          if (d.inService[to]) {
+            var retGrade = grade;
+            open.outcome = (retGrade === 'direct' || retGrade === 'corroborated') ? 'restored' : 'not verified';
+            open.colour = open.nonconf > 0 ? 'red' : 'yellow';
+            open.endEpoch = r.x ? r.x.epoch : null; flaps.push(open); open = null;
+          }
+        } else if (!conforming) {
+          flaps.push({ path: [from, to], steps: [{ from: from, to: to, kind: kind || 'undescribed', conforming: false, grade: grade }],
+                       nonconf: 1, G: grade === 'suspected' ? 1 : 0, outcome: 'n/a', colour: 'red', note: 'nonconforming edge inside service' });
+        }
+      });
+      var gaps = 0;
+      for (var i = 1; i < recs.length; i++) if (recs[i].seq !== recs[i - 1].seq + 1) gaps += 1;
+      return { flaps: flaps, openOutage: open, G: G, seqGaps: gaps, records: recs.length };
+  }
+
+  // ---------------------------------------------------------------- 5. export
+  function manifest(res) {
+    return { tool: "Kevin's Backyard", version: VERSION, model: 'model.js ' + Rig.version + ' + scenarios.js ' + VERSION,
+             provenance: 'MODELLED', measured: false,
+             note: 'Prediction from stated parameters. No instrument has observed any of these numbers.',
+             descriptions: { 'ptp-slave.desc@1': DESC_SLAVE, 'ptp-master.desc@1': DESC_MASTER },
+             colourMapping: 'TR-0096 v0.7 Ch.3 (short edges yellow)',
+             debounce: 'none', holdDown: 'none', flapSuppression: 'none', automaticRecovery: 'none',
+             clock: 'ideal oscillators unless driftPpb is set; one-step ideal servo',
+             parameters: res.scenario };
+  }
+  function toJSONL(arr) { return arr.map(function (o) { return JSON.stringify(o); }).join('\n') + '\n'; }
+
+  // ---------------------------------------------------------------- presets (the IETF list, items 2-4)
+  function presets() {
+    var list = [], s;
+    s = defaultsScenario(); s.name = 'flap-changes-asymmetry';
+    s.title = 'A flap that changes the asymmetry (TR-0096 D12)';
+    s.events = [{ at: 4, type: 'flap', link: 'L', down: 3, dHid: 40 }];
+    s.claim = 'The left cable goes down for three sync intervals and comes back with 40 ns more delay one way. Both yard computers report offset 0 before and after. The oscilloscope moves by 20 ns and stays there.';
+    list.push(s);
+    s = defaultsScenario(); s.name = 'one-way-cut-back';
+    s.title = 'Silent one-way cut, yard to office (TR-0096 D4)';
+    s.events = [{ at: 4, type: 'cut', link: 'L', dir: 'back', len: 8 }, { at: 7, type: 'path', link: 'L', dHid: 40 }];
+    s.claim = 'Delay responses stop reaching the left yard computer. It keeps its last path delay and stays in SLAVE. When the path then gains 40 ns one way, the clock moves the full 40 ns, not 20, and the computer still reports offset 0. No flap is counted at either end: neither port ever left service. When the return direction comes back, the error falls to the usual 20 ns.';
+    list.push(s);
+    s = defaultsScenario(); s.name = 'one-way-cut-out';
+    s.title = 'Silent one-way cut, office to yard (TR-0096 D4)';
+    s.driftPpb = { L: 50, R: 0 };
+    s.events = [{ at: 4, type: 'cut', link: 'L', dir: 'out', len: 8 }];
+    s.claim = 'Nothing reaches the left yard computer. For two intervals it still says SLAVE while its clock runs free; on the third it gives up (a timeout: a decision taken on no evidence). The office never notices. The oscilloscope drifts 50 ns per second with a 50 ppb oscillator.';
+    list.push(s);
+    s = defaultsScenario(); s.name = 'grandmaster-switch';
+    s.title = 'Grandmaster switch, staggered';
+    s.gm = { A: { offset: -2 }, B: { offset: 4, lenM: null } };   // offset = how far the grandmaster is BEHIND true: A 2 ns ahead, B 4 ns behind
+    s.evGap = 5;
+    s.events = [{ at: 5, type: 'gm', link: 'L', to: 'B' }, { at: 9, type: 'gm', link: 'R', to: 'B' }];
+    s.claim = 'Grandmaster A is 2 ns ahead of true, B is 4 ns behind. The left yard computer moves to B four intervals before the right one does. For those four intervals the lights are 6 ns apart, and two events 5 ns apart are stamped in the wrong order. Both computers report offset 0 throughout.';
+    list.push(s);
+    return list;
+  }
+
+  // ---------------------------------------------------------------- 6. the prediction sheet
+  // Unknowns (none of them visible to either end of either link):
+  //   C = (aL_cable - aR_cable)/2   half the difference of the two cables' one-way asymmetries, each cable counted
+  //                                 with the office port it is plugged into (they move together in K3)
+  //   P = (aL_phy - aR_phy)/2       half the difference of the two yard computers' transmit/receive timestamp asymmetries
+  //   Z = zL - zR                    LED driver + LED + photodiode latency, left box minus right box
+  //   Q                              oscilloscope channel skew (Q, not K, so as not to clash with the K1-K10 labels)
+  // What the oscilloscope reads with the detector x metres right of the middle:
+  //   te(x) = S + 2x/c,   S = C + P + Z + Q
+  function predictionSheet(cfg) {
+    cfg = cfg || {};
+    var d = cfg.d != null ? cfg.d : 5, lenL = cfg.lenL || 100, lenR = cfg.lenR || 30;
+    var fibreNsPerM = cfg.fibreNsPerM || 4.9, extraM = cfg.extraM || 20, ppb = cfg.ppb || 50;
+    var g = 2 * d * C_NS_PER_M, dly = extraM * fibreNsPerM;
+    function r(x) { return Math.round(x * 1000) / 1000; }
+    return [
+      { id: 'K1', title: 'Detector at the middle', setup: lenL + ' m and ' + lenR + ' m cables, detector midway between the lights (d = ' + d + ' m)',
+        formula: 'te = S', ideal: 0, dependsOn: 'C, P, Z, Q', tests: 'With everything symmetric the reading is 0 whatever the cable lengths: PTP doing its job. Any other value is S, and nothing either yard computer reports says how S divides.' },
+      { id: 'K2', title: 'Detector at the left light, then at the right light', setup: 'move the photodiode pair from x = -d to x = +d',
+        formula: 'te(+d) - te(-d) = 4d/c', ideal: r(2 * g), dependsOn: 'nothing unknown', tests: 'A geometry check of the instrument: ' + r(2 * g) + ' ns exactly at d = ' + d + ' m. It calibrates the scope and its sign before anything else is believed.' },
+      { id: 'K3', title: 'Swap the two cables between the yard computers', setup: 'computers stay where they are; the ' + lenL + ' m cable (with its office port) now reaches the right computer, the ' + lenR + ' m the left',
+        formula: 'te = -C + P + Z + Q', ideal: 0, dependsOn: 'C, P, Z, Q', tests: '(K1 - K3)/2 = C, the cables\' share. With symmetric cables K3 = K1: cable length does not matter.' },
+      { id: 'K4', title: 'Swap the scope channels', setup: 'left photodiode to channel 2, right to channel 1',
+        formula: 'te = -(C + P + Z) + Q', ideal: 0, dependsOn: 'C, P, Z, Q', tests: '(K1 + K4)/2 = Q, the scope\'s own skew, removed from everything after.' },
+      { id: 'K5', title: 'Swap the two yard computers, each with its own LED', setup: 'cables stay where they are; the two computers change places, each taking its LED with it',
+        formula: 'te = C - P - Z + Q', ideal: 0, dependsOn: 'C, P, Z, Q', tests: 'With K1, K3 and K4 this gives P + Z, but never P and Z apart: the timestamping asymmetry and the light-path latency travel together in one box. Separating them needs a direct LED latency calibration.' },
+      { id: 'K6', title: 'Insert a known one-way delay', setup: 'split the left link into two simplex fibres and make the office-to-yard one ' + extraM + ' m longer (' + r(dly) + ' ns at ' + fibreNsPerM + ' ns/m)',
+        formula: 'te shifts by +Δ/2; both yard computers still report 0', ideal: r(dly / 2), dependsOn: 'nothing unknown', tests: 'The central prediction: the scope moves by ' + r(dly / 2) + ' ns and nothing in either clock-setting exchange changes except the round trip, which grows by ' + r(dly) + ' ns.' },
+      { id: 'K7', title: 'Unplug and replug the left cable (a flap)', setup: 'pull the left cable for a few seconds, then reconnect',
+        formula: 'te_after - te_before = (change in the left link\'s asymmetry)/2', ideal: 0, dependsOn: 'how the PHY re-locks', tests: 'If the PHY re-locks with the same internal delays the scope returns to K1. Any change shows on the scope and not in either yard computer\'s report. Its size cannot be predicted from outside the PHY; that it is invisible to the yard computer can.' },
+      { id: 'K8', title: 'Cut only the yard-to-office fibre, then lengthen the office-to-yard fibre', setup: 'K6 hardware; disconnect the return fibre first',
+        formula: 'te shifts by the full Δ, not Δ/2', ideal: r(dly), dependsOn: 'the yard computer keeping its last path delay (linuxptp does)', tests: 'Without Delay_Resp the yard computer keeps the old mean path delay and stays in SLAVE. The scope moves ' + r(dly) + ' ns. Compare K6: the same hardware change, twice the error, and the same report of 0.' },
+      { id: 'K9', title: 'Cut only the office-to-yard fibre', setup: 'disconnect the outgoing fibre at the office',
+        formula: 'te(t) = te0 + y t, y = the left oscillator\'s frequency error', ideal: null, dependsOn: 'y', tests: 'The left computer says SLAVE until its announce-receipt timeout, then holds over. The office notices nothing: one end down, one end up. With y = ' + ppb + ' ppb the scope drifts ' + ppb + ' ns per second.' },
+      { id: 'K10', title: 'Two grandmasters, switch one yard computer', setup: 'a second office computer B; move the left yard computer from A to B',
+        formula: 'te steps by (gB - gA) + (change in left path asymmetry)/2, g = how far each grandmaster runs behind true', ideal: null, dependsOn: 'gB - gA', tests: 'Both yard computers report 0 before and after the switch; the scope steps. Events closer together than the step are stamped in the wrong order.' }
+    ];
+  }
+
+  // ---------------------------------------------------------------- self-checks for this file
+  function scenarioChecks() {
+    var out = [], tol = 1e-6, i, j, p, ok;
+    ok = true;
+    for (i = 0; i <= 9; i++) for (j = -4; j <= 4; j++) {
+      p = Rig.defaults(); p.epsL = 0.05 + 0.1 * i; p.hidL = 1000 * j;
+      var v = ntpView(p);
+      if (!v.left.inside || !v.right.inside) ok = false;
+      if (v.te < v.scopeLo - tol || v.te > v.scopeHi + tol) ok = false;
+      if (Math.abs(v.left.thetaHat) > tol) ok = false;
+    }
+    out.push(['NTP view: theta-hat 0 and the true offset inside +/- delta/2 for every split and hidden delay', ok]);
+    var P = presets(), res, s;
+    res = run(P[0]); s = res.samples;
+    out.push(['Flap +40 ns one way: scope moves 20 ns, both yard computers report 0 before and after, one yellow flap at each end of the left link',
+      Math.abs(s[2].te) < tol && Math.abs(s[12].te - 20) < tol && s[2].L.reported === 0 && s[12].L.reported === 0 &&
+      res.classification.L.yard.flaps.length === 1 && res.classification.L.yard.flaps[0].colour === 'yellow' &&
+      res.classification.L.office.flaps.length === 1]);
+    res = run(P[1]); s = res.samples;
+    out.push(['Back-direction cut, then +40 ns one way: clock moves the full 40 ns, yard stays SLAVE and reports 0',
+      Math.abs(s[8].te - 40) < tol && s[8].L.yard === 'SLAVE' && s[8].L.reported === 0 && s[8].L.basis === 'inferred' &&
+      Math.abs(s[14].te - 20) < tol]);
+    res = run(P[2]); s = res.samples;
+    out.push(['Forward-direction cut: SLAVE for two silent intervals, HOLDOVER on the third (a GUESS), office still MASTER, scope drifts 50 ns per interval',
+      s[5].L.yard === 'SLAVE' && s[6].L.yard === 'HOLDOVER' && s[6].L.office === 'MASTER' && Math.abs(s[6].te - 150) < tol &&
+      res.classification.L.yard.G === 1 && res.classification.L.yard.flaps[0].colour === 'yellow']);
+    res = run(P[3]); s = res.samples;
+    out.push(['Staggered grandmaster switch (A +2, B -4): scope 0, then 6 ns for four intervals, then 0; events 5 ns apart invert only in the window',
+      Math.abs(s[4].te) < tol && Math.abs(s[6].te - 6) < tol && Math.abs(s[10].te) < tol &&
+      !s[4].inverted && s[6].inverted && !s[10].inverted]);
+    var sk = defaultsScenario(); sk.resumeSkip = true; sk.events = [{ at: 2, type: 'cut', link: 'L', dir: 'out', len: 5 }];
+    res = run(sk);
+    out.push(['Resume from holdover without recalibration is a skip: one red flap',
+      res.classification.L.yard.flaps.length === 1 && res.classification.L.yard.flaps[0].colour === 'red']);
+    var ps = predictionSheet({ d: 5 });
+    out.push(['Prediction K2: detector moved light to light reads 4d/c = 66.713 ns at d = 5 m', Math.abs(ps[1].ideal - 66.713) < 0.001]);
+    p = Rig.defaults(); p.hidL = 98; var st = Rig.derive(p);
+    out.push(['Prediction K6 agrees with the rig model: 98 ns extra one way moves the scope 49 ns, both report 0',
+      Math.abs(st.te - 49) < tol && Math.abs(st.left.offsetPTP) < tol && Math.abs(ps[5].ideal - 49) < tol]);
+    return out;
+  }
+
+  return { version: VERSION, ntpOf: ntpOf, ntpView: ntpView, pathOf: pathOf, run: run, classify: classify, classifyEnd: classifyEnd,
+           parseDesc: parseDesc, DESC_SLAVE: DESC_SLAVE, DESC_MASTER: DESC_MASTER, defaultsScenario: defaultsScenario,
+           presets: presets, predictionSheet: predictionSheet, manifest: manifest, toJSONL: toJSONL,
+           scenarioChecks: scenarioChecks };
+});
+
+</script>
+<script>
+window.BACKYARD_FAQ = [{"q": "Four messages, then a fifth? Why does Bob need Alice’s next slot?", "a": "After message 4 Alice knows the hand-over is complete, but Bob does not know his message 4 arrived. If it was lost, Alice will send her commit again, so Bob must keep the hand-over in memory to answer it. A fifth message would let Bob forget, but only by putting the same doubt on Alice, and so on: no number of messages ends it. Something else has to stand in for the last one. TCP uses a timer: after closing, one end waits (TIME-WAIT) before forgetting. On an OAE link nothing extra is sent: Alice’s next slot, whatever it carries, is the fifth message, and when she has nothing more to hand over it is simply empty. In the hardware the four acknowledgement rungs (Shannon, Spekkens, Turing, Metcalfe) ride one 64-byte frame, so the next frame’s first rung releases the last frame. If the cable is cut before that slot comes, a third node reports the break. See OAE-TR-0084, The Fifth Message."}, {"q": "What is tₑ?", "a": "Kevin's symbol for the time between the two rising edges on the oscilloscope: the difference in arrival time of the light from the two LEDs."}, {"q": "Why does tₑ not change when the cables are swapped?", "a": "PTP measures the round trip on each cable and assumes half of it is the delay out. If that is true of both cables, each TR clock is set correctly whatever the cable length, so the LEDs fire together and the cable lengths drop out."}, {"q": "What is the Reichenbach split, epsilon?", "a": "The fraction of a round trip assigned to the outward leg. Einstein's choice is one half. Reichenbach pointed out that any value strictly between 0 and 1 agrees with every round-trip measurement. On the rig there is one split for each cable and one for the air path."}, {"q": "What does 'One convention for every path' do, and what is kappa?", "a": "It ties the three splits together so that they describe one consistent choice of one-way speeds everywhere, set by a single number kappa. With it on, moving kappa shifts the TR clocks against the TT clock and changes no reading on any tape or on the oscilloscope."}, {"q": "What is the hidden one-way delay?", "a": "Extra delay in one direction of one link only: a longer fibre one way, a slow receiver, a queue. It is physical, not a convention. Both ends of that link still measure a consistent round trip and PTP still reports offset zero. The TR clock is wrong by half the hidden delay, and only the oscilloscope shows it."}, {"q": "What does the Outside view (Carol) switch do?", "a": "Carol is the observer who sees both ends at once. With Carol on, the red numbers appear: the split on each path, the two one-way delays, and how far each TR clock is from the TT clock. No instrument on the rig records any of them. With Carol off you see only what the two ends can write down."}, {"q": "Does this show that PTP is wrong?", "a": "No. Experiment 1 shows the rig behaving exactly as Kevin said. What the rig shows is the limit of what a small tₑ tells you: that the loop closes. It is not a measurement of a one-way delay, and it does not detect a delay hidden in one direction unless a third instrument is there to see it."}, {"q": "Why can the convention only move a TR clock by about 17 ns?", "a": "A convention shifts a clock by at most the straight-line distance between the two ends divided by c, however long the cable between them. The TRs here are 5 m from the middle, which is about 17 ns. Anything larger is not a convention; it is hardware."}, {"q": "What is the one-way latency line showing?", "a": "What a tracing system would report for the trip in each direction: the receive timestamp minus the send timestamp, read from the two clocks after they have been set. It always comes out as half the round trip, the same in both directions, because that is what the clocks were set to assume. The red figures beside it are what each direction really took. Hide a delay in one direction and the red figures move apart while the green ones stay equal."}, {"q": "What is the 'which happened first' line showing?", "a": "Two events, one in each yard computer, 1000 ns apart, the right one first. Each computer stamps its event with its own clock and flashes its light. The line compares the order given by the two timestamps with the order in which the two flashes reach the oscilloscope. With nothing hidden they agree. Press Hide a 2 µs clock error and the left clock is 2000 ns behind without knowing it, so the timestamps put the left event first. This is a model: it shows the arithmetic, and it is not a measurement."}, {"q": "Has anyone measured this in a real system?", "a": "In effect, yes, in a 2026 preprint on AI inference pipelines. The authors added 1, 2, 3, 5 and more milliseconds of clock offset at one stage. Up to 3 ms their own causality-health signal stayed green and no timestamp went backwards, yet every latency reported for that link was wrong by the amount they added. From 5 ms the timestamps went backwards. Press Hide a 2 µs clock error for the larger case at nanosecond scale: both computers still report a clock error of zero while the oscilloscope shows 2000 ns. In both the paper and the rig, the true order was known from the messages; the clocks could only agree with it or contradict it. A companion preprint proves that PTP preserves causal order if every timestamp error is bounded: that is the premise, not a measurement, and the bound comes from PTP's own estimate, which cannot see a delay hidden in one direction.", "links": [{"label": "arXiv:2604.21361  Time, Causality, and Observability Failures in Distributed AI Inference Systems", "url": "https://arxiv.org/abs/2604.21361"}, {"label": "arXiv:2609.23301  Accurate Distributed Tracing for Large-Scale AI Infrastructure (TempoTrace)", "url": "https://arxiv.org/abs/2609.23301"}]}, {"q": "Who is Kevin, and has he built this?", "a": "Kevin Stanton described this experiment at the Mulligan Stew meeting on 4 December 2026: one time transmitter, a long and a short cable, two time receivers that each light an LED on the second, and a photodiode pair feeding an oscilloscope between them. The page is named for him with his permission. He has not built it yet. Nothing on this page has been measured. Every number is a prediction from stated parameters, which is why the page says MODELLED at the top. The Predictions section is written down before the rig exists, so that the rig can prove it wrong."}, {"q": "What is the third observer?", "a": "Each yard computer runs a two-way exchange with the office computer and reports its own clock error. Both can report zero and both can be wrong, and nothing in either exchange shows it. The oscilloscope sees the two lights directly and takes part in no protocol, so it is the only thing on the rig that sees the difference. TR-0096 (What Is a Link Flap?) uses the same idea for links: when the two ends of a link cannot settle what happened, a third node with a link to each, the carrier, collects one first-hand fact from each and returns one statement to both."}, {"q": "Why does a one-way cut move the clock twice as far as a one-way delay?", "a": "Add a delay D to one direction and both ends see the round trip grow by D. Each assumes half went each way, so the clock ends up wrong by D/2. Cut the return direction first and the yard computer stops getting delay responses. It keeps using the last path delay it measured and stays in SLAVE. If the outgoing direction then gains D, the whole of D goes into the clock, and the computer still reports an offset of zero. Same hardware change, twice the error, and the same report."}, {"q": "What are the trace files for?", "a": "Each transition of each port (SLAVE, HOLDOVER, FAULTY and so on) is written as one JSON line in the format proposed in TR-0096 Appendix B: which link, which end, sequence number, from, to, the evidence it was taken on, and whether it was injected. The page and the command-line simulator both run TR-0096 Section 3.8 over those lines: they find each flap, check every step against the port description, grade the evidence and give the colour. A trace from real equipment in the same format can be checked the same way, with node cli/kevins-backyard.js classify."}];
+</script>
+<script>
+window.BACKYARD_TESTBED = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 900 540\" role=\"img\" aria-labelledby=\"tbT tbD\" font-family=\"system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif\">\n<title id=\"tbT\">Kevin's Backyard as a TR-0096 harness<\/title>\n<desc id=\"tbD\">An office computer sets the clocks of two yard computers over two links. Each direction of each link is drawn separately. A fault injector sits in the left link and can delay, cut or flap either direction. Each yard computer flashes a light; an oscilloscope between the lights is the third observer, outside every protocol. Observation points P0 to P6 are marked.<\/desc>\n<defs>\n <marker id=\"ay\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0,0L10,5L0,10z\" fill=\"rgb(255,219,64)\"/><\/marker>\n <marker id=\"ac\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0,0L10,5L0,10z\" fill=\"rgb(89,217,255)\"/><\/marker>\n<\/defs>\n<rect width=\"900\" height=\"540\" fill=\"#121212\"/>\n<!-- third observer -->\n<rect x=\"290\" y=\"18\" width=\"320\" height=\"70\" rx=\"8\" fill=\"#2a1512\" stroke=\"rgb(255,115,102)\" stroke-width=\"2\"/>\n<text x=\"450\" y=\"44\" text-anchor=\"middle\" fill=\"#f2f2f2\" font-size=\"17\" font-weight=\"700\">Oscilloscope: the third observer<\/text>\n<text x=\"450\" y=\"66\" text-anchor=\"middle\" fill=\"rgb(255,115,102)\" font-size=\"12.5\">sees the two lights, takes part in no protocol<\/text>\n<text x=\"450\" y=\"81\" text-anchor=\"middle\" fill=\"#bdbdbd\" font-size=\"11.5\">reads te = (E_L \u2212 E_R) + 2x/c<\/text>\n<line x1=\"330\" y1=\"88\" x2=\"232\" y2=\"150\" stroke=\"rgb(255,115,102)\" stroke-width=\"1.5\" stroke-dasharray=\"5 4\"/>\n<line x1=\"570\" y1=\"88\" x2=\"668\" y2=\"150\" stroke=\"rgb(255,115,102)\" stroke-width=\"1.5\" stroke-dasharray=\"5 4\"/>\n<text x=\"268\" y=\"112\" fill=\"rgb(255,115,102)\" font-size=\"11\">light<\/text><text x=\"608\" y=\"112\" fill=\"rgb(255,115,102)\" font-size=\"11\">light<\/text>\n<!-- LEDs -->\n<circle cx=\"230\" cy=\"158\" r=\"9\" fill=\"rgb(255,51,38)\"/><circle cx=\"670\" cy=\"158\" r=\"9\" fill=\"rgb(255,51,38)\"/>\n<!-- yard computers -->\n<rect x=\"140\" y=\"172\" width=\"180\" height=\"78\" rx=\"8\" fill=\"#1d2a3d\" stroke=\"#4f86ea\" stroke-width=\"2\"/>\n<text x=\"230\" y=\"196\" text-anchor=\"middle\" fill=\"#f2f2f2\" font-size=\"15\" font-weight=\"700\">Left yard computer<\/text>\n<text x=\"230\" y=\"215\" text-anchor=\"middle\" fill=\"rgb(115,230,128)\" font-size=\"12\">reports: offset 0, SLAVE<\/text>\n<text x=\"230\" y=\"234\" text-anchor=\"middle\" fill=\"#bdbdbd\" font-size=\"11.5\">PTP or NTP client \u00b7 LED<\/text>\n<rect x=\"580\" y=\"172\" width=\"180\" height=\"78\" rx=\"8\" fill=\"#1d2a3d\" stroke=\"#4f86ea\" stroke-width=\"2\"/>\n<text x=\"670\" y=\"196\" text-anchor=\"middle\" fill=\"#f2f2f2\" font-size=\"15\" font-weight=\"700\">Right yard computer<\/text>\n<text x=\"670\" y=\"215\" text-anchor=\"middle\" fill=\"rgb(115,230,128)\" font-size=\"12\">reports: offset 0, SLAVE<\/text>\n<text x=\"670\" y=\"234\" text-anchor=\"middle\" fill=\"#bdbdbd\" font-size=\"11.5\">PTP or NTP client \u00b7 LED<\/text>\n<!-- office -->\n<rect x=\"345\" y=\"405\" width=\"210\" height=\"62\" rx=\"8\" fill=\"#26262a\" stroke=\"#9a9a9a\" stroke-width=\"2\"/>\n<text x=\"450\" y=\"430\" text-anchor=\"middle\" fill=\"#f2f2f2\" font-size=\"15\" font-weight=\"700\">Office computer<\/text>\n<text x=\"450\" y=\"451\" text-anchor=\"middle\" fill=\"#bdbdbd\" font-size=\"12\">grandmaster A (time transmitter)<\/text>\n<rect x=\"600\" y=\"415\" width=\"150\" height=\"44\" rx=\"8\" fill=\"none\" stroke=\"#9a9a9a\" stroke-width=\"1.5\" stroke-dasharray=\"5 4\"/>\n<text x=\"675\" y=\"434\" text-anchor=\"middle\" fill=\"#bdbdbd\" font-size=\"12\">grandmaster B<\/text>\n<text x=\"675\" y=\"451\" text-anchor=\"middle\" fill=\"#8c8c8c\" font-size=\"11\">optional, for a switch<\/text>\n<!-- left link, two directions, through the fault injector -->\n<line x1=\"392\" y1=\"405\" x2=\"215\" y2=\"254\" stroke=\"rgb(255,219,64)\" stroke-width=\"2.5\" marker-end=\"url(#ay)\"/>\n<line x1=\"246\" y1=\"254\" x2=\"418\" y2=\"405\" stroke=\"rgb(89,217,255)\" stroke-width=\"2.5\" marker-end=\"url(#ac)\"/>\n<rect x=\"208\" y=\"312\" width=\"200\" height=\"66\" rx=\"8\" fill=\"#3a2410\" stroke=\"rgb(240,154,69)\" stroke-width=\"2\"/>\n<text x=\"308\" y=\"334\" text-anchor=\"middle\" fill=\"#f2f2f2\" font-size=\"14\" font-weight=\"700\">Fault injector<\/text>\n<text x=\"308\" y=\"352\" text-anchor=\"middle\" fill=\"rgb(240,154,69)\" font-size=\"11.5\">each direction alone: add \u0394, cut<\/text>\n<text x=\"308\" y=\"368\" text-anchor=\"middle\" fill=\"rgb(240,154,69)\" font-size=\"11.5\">both: flap, retrain, reroute<\/text>\n<text x=\"120\" y=\"300\" fill=\"#bdbdbd\" font-size=\"12\">100 m<\/text>\n<!-- right link -->\n<line x1=\"508\" y1=\"405\" x2=\"685\" y2=\"254\" stroke=\"rgb(255,219,64)\" stroke-width=\"2.5\" marker-end=\"url(#ay)\"/>\n<line x1=\"654\" y1=\"254\" x2=\"482\" y2=\"405\" stroke=\"rgb(89,217,255)\" stroke-width=\"2.5\" marker-end=\"url(#ac)\"/>\n<text x=\"742\" y=\"300\" fill=\"#bdbdbd\" font-size=\"12\">30 m<\/text>\n<!-- legend for the two directions -->\n<line x1=\"40\" y1=\"420\" x2=\"80\" y2=\"420\" stroke=\"rgb(255,219,64)\" stroke-width=\"2.5\" marker-end=\"url(#ay)\"/><text x=\"88\" y=\"424\" fill=\"#d9d9d9\" font-size=\"12\">office to yard: Sync<\/text>\n<line x1=\"40\" y1=\"444\" x2=\"80\" y2=\"444\" stroke=\"rgb(89,217,255)\" stroke-width=\"2.5\" marker-end=\"url(#ac)\"/><text x=\"88\" y=\"448\" fill=\"#d9d9d9\" font-size=\"12\">yard to office: Delay_Req<\/text>\n<!-- observation points (TR-0096 Ch.5) -->\n<g font-size=\"11\" font-weight=\"700\" fill=\"#121212\">\n <circle cx=\"420\" cy=\"352\" r=\"11\" fill=\"rgb(240,154,69)\"/><text x=\"420\" y=\"356\" text-anchor=\"middle\">P0<\/text>\n <circle cx=\"124\" cy=\"186\" r=\"11\" fill=\"#d9d9d9\"/><text x=\"124\" y=\"190\" text-anchor=\"middle\">P1<\/text>\n <circle cx=\"776\" cy=\"186\" r=\"11\" fill=\"#d9d9d9\"/><text x=\"776\" y=\"190\" text-anchor=\"middle\">P1<\/text>\n <circle cx=\"124\" cy=\"236\" r=\"11\" fill=\"rgb(115,230,128)\"/><text x=\"124\" y=\"240\" text-anchor=\"middle\">P2<\/text>\n <circle cx=\"776\" cy=\"236\" r=\"11\" fill=\"rgb(115,230,128)\"/><text x=\"776\" y=\"240\" text-anchor=\"middle\">P3<\/text>\n <circle cx=\"333\" cy=\"436\" r=\"11\" fill=\"rgb(115,230,128)\"/><text x=\"333\" y=\"440\" text-anchor=\"middle\">P4<\/text>\n <circle cx=\"567\" cy=\"436\" r=\"11\" fill=\"#d9d9d9\"/><text x=\"567\" y=\"440\" text-anchor=\"middle\">P5<\/text>\n <circle cx=\"620\" cy=\"40\" r=\"11\" fill=\"rgb(255,115,102)\"/><text x=\"620\" y=\"44\" text-anchor=\"middle\">P6<\/text>\n<\/g>\n<g font-size=\"11\" fill=\"#bdbdbd\">\n <text x=\"40\" y=\"505\">P0 what was injected \u00b7 P1 link up/down at each PHY \u00b7 P2, P3 port state and basis, each yard computer \u00b7 P4 the four timestamps<\/text>\n <text x=\"40\" y=\"524\">P5 the collector's own health \u00b7 P6 the outcome no end can see: the gap between the lights, and the order of stamped events<\/text>\n<\/g>\n<\/svg>\n";
+</script>
+<script>
+// app.js -- Kevin's Backyard (web), DAEDAELUS. v0.1.0, 02026-DEC-07.
+// The screen: a port of ContentView / RigCanvas / SidePanel / Intro / FAQ from the DAEDAELUS Mac rig app.
+// No libraries. The model is src/model.js (window.Rig). FAQ entries are injected by build.py as window.BACKYARD_FAQ.
+(function () {
+  'use strict';
+  var R = window.Rig;
+  var p = R.defaults();
+  var carol = true, expert = false, speed = 300, paused = false, held = 0, epoch = performance.now();
+  var beforeHide = null, checks = R.selfChecks();
+  try { expert = localStorage.getItem('kevinsbackyard.expert') === '1'; } catch (e) {}
+
+  var C = { sync: 'rgb(255,219,64)', req: 'rgb(89,217,255)', line: 'rgb(199,199,199)', dim: 'rgb(125,125,125)',
+            seen: 'rgb(115,230,128)', hidden: 'rgb(255,115,102)', led: 'rgb(255,51,38)' };
+  var MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+  var SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+
+  function $(id) { return document.getElementById(id); }
+  function f(v, d) { return v.toFixed(d === undefined ? 1 : d); }
+  function sf(v, d) { var s = v.toFixed(d === undefined ? 1 : d); return (s.charAt(0) === '-' ? '' : '+') + s; }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+  // ---- time
+  function simTime(now) { return paused ? held : held + (now - epoch) / 1000 * speed; }
+  function restart() { held = 0; epoch = performance.now(); }
+  function setSpeed(s) { var now = performance.now(); if (!paused) { held += (now - epoch) / 1000 * speed; epoch = now; } speed = s; }
+  function togglePause() { var now = performance.now(); if (paused) epoch = now; else held += (now - epoch) / 1000 * speed; paused = !paused; }
+  function delayHidden() { return p.hidL !== 0 || p.hidR !== 0; }
+
+  // ---- actions
+  function theYard() { p = R.defaults(); restart(); render(); }
+  function swapCables() {
+    var q = Object.assign({}, p);
+    q.lenL = p.lenR; q.lenR = p.lenL; q.epsL = p.epsR; q.epsR = p.epsL; q.hidL = p.hidR; q.hidR = p.hidL;
+    p = q; restart(); render();
+  }
+  function stepTwo() {
+    var s = Math.min(p.lenL, p.lenR);
+    p.lenL = s; p.lenR = s; p.compensate = false; restart(); render();
+  }
+  function hideTwo() {
+    if (delayHidden()) {
+      if (beforeHide && beforeHide.hidL === 0 && beforeHide.hidR === 0) p = beforeHide;
+      else { p.hidL = 0; p.hidR = 0; }
+      beforeHide = null;
+    } else {
+      beforeHide = Object.assign({}, p);
+      p = R.defaults(); p.hidL = 4000;
+    }
+    restart(); render();
+  }
+  function resetAll() { beforeHide = null; paused = false; speed = 300; p = R.defaults(); carol = true; restart(); render(); }
+
+  // ---- sliders (static DOM; values refreshed by render)
+  var sliders = [];
+  function slider(el, get, set) {
+    el.addEventListener('input', function () { set(parseFloat(el.value)); render(); });
+    sliders.push(function () { var v = String(get()); if (document.activeElement !== el || el.value !== v) el.value = v; });
+  }
+
+  // ---- side panels
+  function panelHTML(side) {
+    var L = side === 'L';
+    return '' +
+      '<h2 class="ptitle ' + (L ? 'cs' : 'cr') + '" id="pt' + side + '"></h2>' +
+      '<p class="psub" id="ps' + side + '"></p>' +
+      '<div class="chain" id="chain' + side + '"></div>' +
+      '<div id="rows' + side + '"></div>' +
+      '<hr>' +
+      '<label class="sl"><span id="lenT' + side + '"></span><input type="range" id="len' + side + '" min="10" max="150" step="1" aria-label="Cable length, ' + (L ? 'left' : 'right') + '"></label>' +
+      '<div class="x">' +
+        '<label class="sl"><span id="epsT' + side + '"></span><input type="range" id="eps' + side + '" min="0.02" max="0.98" step="0.01" aria-label="Split on this cable"></label>' +
+        '<div class="rowbtn"><button id="epsH' + side + '">ε = 1/2</button><span class="note" id="epsN' + side + '"></span></div>' +
+        '<label class="sl"><span id="hidT' + side + '"></span><input type="range" id="hid' + side + '" min="-4000" max="4000" step="50" aria-label="Hidden one-way delay"></label>' +
+        '<div class="rowbtn"><button id="hid0' + side + '">none</button><span class="note">+ on the way out, - on the way back</span></div>' +
+      '</div>' +
+      '<p class="pl hidnote" id="hidP' + side + '"></p>';
+  }
+  function row(name, value, cls) { return '<div class="row"><span>' + esc(name) + '</span><b class="' + cls + '">' + esc(value) + '</b></div>'; }
+  function chainHTML() {
+    var n = expert
+      ? [['LISTENING', 'waiting for the TT'], ['SYNC', 'TT stamps t1, this end stamps t2'], ['DELAY_REQ', 'this end stamps t3, TT stamps t4'],
+         ['LOCKED', 'offset corrected, counting to the second'], ['LED ON', 'the second, by this clock']]
+      : [['1  WAITING', 'to hear from the office'], ['2  OFFICE SAYS THE TIME', 'office notes when it sent, yard notes when it arrived'],
+         ['3  YARD REPLIES', 'yard notes when it sent, office notes when it arrived'], ['4  CLOCK SET', 'allowing half the round trip for the cable'],
+         ['5  LIGHT FLASHES', "on the second, by this computer's own clock"]];
+    return n.map(function (x) { return '<div class="node"><b>' + x[0] + '</b><span>' + x[1] + '</span></div>'; }).join('');
+  }
+  function renderPanel(side, st) {
+    var L = side === 'L', ls = L ? st.left : st.right, hid = L ? p.hidL : p.hidR, len = L ? p.lenL : p.lenR;
+    $('pt' + side).textContent = expert ? (L ? 'Left TR  (Time Receiver)' : 'Right TR  (Time Receiver)') : (L ? 'Left yard computer' : 'Right yard computer');
+    $('ps' + side).textContent = expert ? 'PTP with the TT, as this end lives it'
+      : 'Setting its clock from the office computer. Both sides run the same steps; the shorter cable finishes first.';
+    var ch = $('chain' + side);
+    if (ch.getAttribute('data-mode') !== String(expert)) { ch.innerHTML = chainHTML(); ch.setAttribute('data-mode', String(expert)); }
+    var h = '<h3 class="seen">' + (expert ? 'ON ITS OWN TAPE (measured)' : 'WHAT THIS COMPUTER CAN MEASURE') + '</h3>';
+    if (expert) {
+      h += row('t2 - t1  (latency out, as traced)', f(ls.t2Read - ls.t1) + ' ns', 'seen') +
+           row('t4 - t3  (latency back, as traced)', f(ls.t4 - ls.t3Read) + ' ns', 'seen') +
+           row('round trip (window)', f(ls.rtt) + ' ns', 'seen') +
+           row('meanPathDelay', f(ls.mean) + ' ns', 'seen') +
+           row('offsetFromMaster', sf(ls.offsetPTP) + ' ns', 'seen');
+    } else {
+      h += row('round trip, there and back', f(ls.rtt) + ' ns', 'seen') +
+           row('so it assumes, each way', f(ls.mean) + ' ns', 'seen') +
+           row('a trace reports, office to yard', f(ls.t2Read - ls.t1) + ' ns', 'seen') +
+           row('a trace reports, yard to office', f(ls.t4 - ls.t3Read) + ' ns', 'seen') +
+           row('clock error it reports', sf(ls.offsetPTP) + ' ns', 'seen');
+    }
+    if (carol) {
+      h += '<h3 class="hid">' + (expert ? "WHAT NEITHER END CAN SEE (Carol's view)" : 'WHAT NEITHER END CAN SEE') + '</h3>';
+      if (expert) {
+        h += row('split  ε', f(ls.eps, 3), 'hid') + row('TT to TR', f(ls.out) + ' ns', 'hid') + row('TR to TT', f(ls.back) + ' ns', 'hid') +
+             row('asymmetry a', sf(ls.out - ls.back) + ' ns', 'hid') + row('this clock is behind TT by', sf(ls.theta) + ' ns', 'hid');
+      } else {
+        h += row('the way out really took', f(ls.out) + ' ns', 'hid') + row('the way back really took', f(ls.back) + ' ns', 'hid') +
+             row('so this clock is really behind by', sf(ls.theta) + ' ns', 'hid');
+      }
+    }
+    $('rows' + side).innerHTML = h;
+    $('lenT' + side).textContent = 'Cable length  ' + f(len, 0) + ' m';
+    $('epsT' + side).textContent = 'Reichenbach split ε on this cable  ' + f(ls.eps, 2);
+    $('hidT' + side).textContent = 'Hidden one-way delay  ' + sf(hid, 0) + ' ns';
+    $('eps' + side).disabled = p.lockGauge; $('epsH' + side).disabled = p.lockGauge;
+    $('epsN' + side).textContent = p.lockGauge ? 'set by κ' : '';
+    $('hidP' + side).textContent = hid !== 0 ? 'Extra delay hidden in this cable, one way only: ' + f(Math.abs(hid), 0) + ' ns' : '';
+  }
+
+  // ---- text blocks
+  function firstBy(g) { if (Math.abs(g) < 0.05) return 'together'; return (g > 0 ? 'RIGHT' : 'LEFT') + ' first by ' + f(Math.abs(g), 0) + ' ns'; }
+  function renderText(st) {
+    var c = R.consequence(p, st), hidden = delayHidden();
+    $('bTitle').textContent = expert ? 'THE EXPERIMENT (PTP)' : 'THE EXPERIMENT';
+    $('bText').textContent = hidden
+      ? (expert
+        ? 'HIDDEN DELAY ON. 4 µs of extra delay is hidden in one direction of a cable, which makes a 2 µs clock error. Both TRs still report offset 0, and the two LEDs now fire at different moments: only the oscilloscope sees it. Press Unhide the 2 µs error to go back.'
+        : 'HIDDEN DELAY ON. One cable is 4 µs slower in one direction only, which puts its clock 2 µs out. Both yard computers still report that their clocks are right, and the two lights now flash at different moments: only the oscilloscope sees it. Press Unhide the 2 µs error to go back.')
+      : (!expert
+        ? 'One computer in the office sends the time down two cables of different length to two computers in the yard. Each yard computer flashes a light on the second. Halfway between, an oscilloscope watches both lights and shows the gap between the flashes.'
+        : 'The TT in the office is the root. PTP runs over two cables of different length to two TRs. Each TR lights its LED on the second. Halfway between, two photodiodes feed an oscilloscope. The gap between the rising edges is tₑ.');
+    $('banner').className = 'banner' + (hidden ? ' on' : '');
+    var hb = $('btnHide'); hb.textContent = hidden ? 'Unhide the 2 µs error' : 'Hide a 2 µs clock error'; hb.className = hidden ? 'warn' : 'primary';
+    $('btnPause').textContent = paused ? 'Run' : 'Pause';
+    $('carolT').textContent = expert ? 'Carol' : 'Outside view';
+    $('carol').checked = carol;
+    $('segPlain').className = expert ? '' : 'sel'; $('segExpert').className = expert ? 'sel' : '';
+    $('segPlain').setAttribute('aria-pressed', String(!expert)); $('segExpert').setAttribute('aria-pressed', String(expert));
+    document.body.className = (expert ? 'expert' : 'plain') + (carol ? ' carol' : '');
+
+    $('scopeX').textContent = 'x = ' + sf(p.scope * p.d, 2) + ' m';
+    $('dT').textContent = 'd  ' + f(p.d) + ' m';
+    $('airT').textContent = 'air split ε  ' + f(st.epsAir, 2);
+    $('speedT').textContent = expert ? 'speed  ' + f(speed, 0) + ' ns/s' : 'Animation speed';
+    $('kappaT').textContent = 'κ = ' + sf(p.kappa, 2);
+    $('comp').checked = p.compensate; $('lock').checked = p.lockGauge;
+    $('air').disabled = p.lockGauge; $('kappa').disabled = !p.lockGauge;
+
+    // consequence strip
+    var backwards = (c.gapStamp > 0.05 && c.gapScope < -0.05) || (c.gapStamp < -0.05 && c.gapScope > 0.05);
+    var differ = Math.abs(c.gapStamp - c.gapScope) > 0.05;
+    var verdict = backwards ? 'The timestamps have the order backwards.' : differ ? 'Same order, but the timestamps have the gap wrong.' : 'They agree.';
+    $('conseq').innerHTML =
+      '<div class="cline"><h3>' + (expert ? 'ONE-WAY LATENCY, AS TRACED' : 'ONE-WAY LATENCY, AS A TRACE REPORTS IT') + '</h3><p>' +
+        '<span class="seen">Left cable: out ' + f(c.traceOutL) + ' ns, back ' + f(c.traceBackL) + ' ns. &nbsp; Right cable: out ' + f(c.traceOutR) + ' ns, back ' + f(c.traceBackR) + ' ns.</span>' +
+        (carol ? ' <span class="hid mono">Really: ' + f(st.left.out) + ' / ' + f(st.left.back) + ' &nbsp;and&nbsp; ' + f(st.right.out) + ' / ' + f(st.right.back) + '</span>' : '') + '</p></div>' +
+      '<div class="cline"><h3>WHICH HAPPENED FIRST?</h3><p>' +
+        '<span class="soft">Two events, one in each yard computer, ' + f(Math.abs(c.gapTrue), 0) + ' ns apart.</span> ' +
+        '<span class="seen">By their timestamps: ' + firstBy(c.gapStamp) + '.</span> ' +
+        '<span>By the oscilloscope: ' + firstBy(c.gapScope) + '.</span> ' +
+        '<b class="' + (differ ? 'hid' : 'seen') + '">' + verdict + '</b></p></div>';
+    $('gapT').textContent = 'true gap ' + sf(p.evGap, 0) + ' ns';
+
+    // footer
+    var agree = Math.abs(st.te) < 0.005, middle = Math.abs(p.scope) < 0.0001;
+    if (!expert) {
+      var bothRight = Math.abs(st.left.offsetPTP) < 0.05 && Math.abs(st.right.offsetPTP) < 0.05;
+      var so = !middle ? 'The oscilloscope is not in the middle, so one flash has further to travel than the other. That alone opens a gap: which flash comes first depends on where you stand.'
+        : agree ? 'Both computers say their clocks are right, and the oscilloscope agrees with them.'
+        : bothRight ? 'Both computers say their clocks are right. The oscilloscope says the flashes are apart. Neither computer can find that out for itself: it takes a third observer.'
+        : 'The yard computers themselves report a clock error here.';
+      $('foot').innerHTML =
+        '<div class="cline"><h3>EACH YARD COMPUTER SAYS</h3><p class="seen big">Left: my clock error is ' + sf(st.left.offsetPTP) + ' ns. &nbsp; Right: my clock error is ' + sf(st.right.offsetPTP) + ' ns.</p></div>' +
+        '<div class="cline"><h3>THE OSCILLOSCOPE SEES</h3><p class="big ' + (agree ? 'seen' : 'hid') + '"><b>' + (agree ? 'The two flashes arrive together.' : 'The two flashes arrive ' + f(Math.abs(st.te), 2) + ' ns apart.') + '</b></p></div>' +
+        '<div class="cline"><h3>SO</h3><p class="big">' + so + '</p></div>';
+    } else {
+      var dTheta = st.left.theta - st.right.theta, dAir = st.airL - st.airR;
+      $('foot').innerHTML =
+        '<div class="fcol"><h3>WHAT THE OSCILLOSCOPE READS</h3><pre>' +
+        'tₑ = (θL - θR) + (airL - airR)\n' +
+        '   = (' + sf(st.left.theta, 2) + ' - ' + sf(st.right.theta, 2) + ') + (' + f(st.airL, 2) + ' - ' + f(st.airR, 2) + ')\n' +
+        '<b class="' + (agree ? 'seen' : '') + '">   = ' + sf(dTheta, 2) + ' + ' + sf(dAir, 2) + ' = ' + sf(st.te, 2) + ' ns</b></pre>' +
+        '<p class="note">' + (p.compensate ? 'θ = (TT to TR) - round trip / 2' : 'θ = (TT to TR), compensation off') +
+        ' &nbsp; airL = 2ε(d + x)/c &nbsp; airR = 2(1 - ε)(d - x)/c</p>' +
+        '<p class="note">Both paths start at the TT and end at one oscilloscope: tₑ is a cycle sum. In the middle with every split at one half, every term cancels.</p></div>' +
+        '<div class="fcol"><h3>CHECKED AGAINST THE MATHEMATICS</h3>' +
+        checks.map(function (k) { return '<p class="chk"><b class="' + (k[1] ? 'seen' : 'hid') + '">' + (k[1] ? '✓' : '✗') + '</b> ' + esc(k[0]) + '</p>'; }).join('') + '</div>';
+    }
+  }
+
+  function render() {
+    var st = R.derive(p);
+    renderPanel('L', st); renderPanel('R', st); renderText(st);
+    for (var i = 0; i < sliders.length; i++) sliders[i]();
+    var hooks = window.BackyardHooks || [];          // v0.3.0: the sections below the rig follow the main screen
+    for (var j = 0; j < hooks.length; j++) hooks[j](p, st, carol);
+  }
+  window.BackyardMain = { params: function () { return p; }, render: function () { render(); } };
+
+  // ---- canvas
+  var cv, ctx, LW = 700, LH = 640, scale = 1;
+  function resize() {
+    var wrap = cv.parentNode, cssW = wrap.clientWidth, dpr = window.devicePixelRatio || 1;
+    LW = Math.max(cssW, 640); LH = Math.min(700, Math.max(640, Math.round(LW * 0.8)));
+    scale = cssW / LW;
+    var cssH = Math.round(LH * scale);
+    cv.style.height = cssH + 'px';
+    cv.width = Math.round(cssW * dpr); cv.height = Math.round(cssH * dpr);
+    ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
+  }
+  function label(s, x, y, o) {
+    o = o || {};
+    ctx.font = (o.bold ? 'bold ' : '') + (o.size || 13) + 'px ' + (o.mono ? MONO : SANS);
+    ctx.fillStyle = o.color || '#fff';
+    ctx.textAlign = o.anchor === 'l' ? 'left' : o.anchor === 'r' ? 'right' : 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round'; ctx.strokeStyle = '#000'; ctx.lineWidth = 4; ctx.strokeText(s, x, y);   // dark edge so labels read over the cables
+    ctx.fillText(s, x, y);
+  }
+  function line(x1, y1, x2, y2, color, width, dashed) {
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+    ctx.strokeStyle = color; ctx.lineWidth = width || 1.5; ctx.setLineDash(dashed ? [3, 4] : []); ctx.stroke(); ctx.setLineDash([]);
+  }
+  function dot(x, y, r, color, alpha) {
+    ctx.globalAlpha = alpha === undefined ? 1 : alpha;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI); ctx.fillStyle = color; ctx.fill(); ctx.globalAlpha = 1;
+  }
+  function box(x, y, w, h, color) {
+    ctx.fillStyle = 'rgb(26,26,26)'; ctx.fillRect(x, y, w, h);
+    ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.strokeRect(x, y, w, h);
+  }
+  function cablePoints(ax, ay, bx, by, length) {
+    var loops = Math.min(9, Math.max(0, (length - 20) / 10));
+    var dx = bx - ax, dy = by - ay, span = Math.max(1, Math.sqrt(dx * dx + dy * dy));
+    var nx = -dy / span, ny = dx / span, amp = loops > 0.2 ? 30 : 0, pts = [], steps = 240;
+    for (var i = 0; i <= steps; i++) {
+      var u = i / steps, off = amp * Math.sin(2 * Math.PI * loops * u) * Math.sin(Math.PI * u);
+      pts.push([ax + dx * u + nx * off, ay + dy * u + ny * off]);
+    }
+    return pts;
+  }
+  function pointAlong(pts, ff) {
+    ff = Math.min(1, Math.max(0, ff));
+    var cum = [0], i;
+    for (i = 1; i < pts.length; i++) {
+      var ddx = pts[i][0] - pts[i - 1][0], ddy = pts[i][1] - pts[i - 1][1];
+      cum.push(cum[i - 1] + Math.sqrt(ddx * ddx + ddy * ddy));
+    }
+    var target = ff * cum[cum.length - 1];
+    for (i = 1; i < pts.length; i++) {
+      if (cum[i] >= target) {
+        var seg = cum[i] - cum[i - 1], u = seg > 0 ? (target - cum[i - 1]) / seg : 0;
+        return [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * u, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * u];
+      }
+    }
+    return pts[pts.length - 1];
+  }
+  function strokePoints(pts, color, width) {
+    ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+    for (var i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+    ctx.strokeStyle = color; ctx.lineWidth = width; ctx.stroke();
+  }
+  // A rotating clock: the hand is at twelve exactly when this clock reads "the second".
+  function clock(cx, cy, r, reading, second, period, title, color) {
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, 2 * Math.PI); ctx.fillStyle = 'rgb(20,20,20)'; ctx.fill();
+    ctx.strokeStyle = color; ctx.lineWidth = 1.5; ctx.stroke();
+    for (var k = 0; k < 12; k++) {
+      var a = k / 12 * 2 * Math.PI, r1 = k === 0 ? r * 0.70 : r * 0.84;
+      line(cx + r1 * Math.sin(a), cy - r1 * Math.cos(a), cx + r * Math.sin(a), cy - r * Math.cos(a), k === 0 ? C.sync : C.dim, k === 0 ? 2.5 : 1);
+    }
+    var ang = (reading - second) / period * 2 * Math.PI;
+    line(cx, cy, cx + r * 0.82 * Math.sin(ang), cy - r * 0.82 * Math.cos(ang), '#fff', 2);
+    dot(cx, cy, 2.5, '#fff');
+    label(title, cx, cy - r - 11, { size: 11, color: color, bold: true });
+    label(sf(reading - second) + ' ns', cx, cy + r + 11, { size: 11, mono: true });
+  }
+  function geom() {
+    var w = LW, h = LH, trLx = w * 0.17, trRx = w * 0.83;
+    var ledLx = trLx + 32 + 18, ledRx = trRx - 32 - 18, midX = w / 2, span = (ledRx - ledLx) / 2 - 16;
+    return { w: w, h: h, baseY: h * 0.50, trLx: trLx, trRx: trRx, ledLx: ledLx, ledRx: ledRx, midX: midX, span: span,
+             pdX: midX + p.scope * span, scY: Math.max(h * 0.19, 128) };
+  }
+  function onScope(x, y) {
+    var g = geom();
+    var inBox = Math.abs(x - g.pdX) <= 108 && y >= g.scY - 86 && y <= g.scY + 64;
+    var inStem = Math.abs(x - g.pdX) <= 22 && y > g.scY + 56 && y <= g.baseY + 45;
+    return inBox || inStem;
+  }
+  function drawMessages(ls, pts, t) {
+    var pt;
+    if (t >= ls.t1 && t <= ls.t2True && ls.out > 0) {
+      pt = pointAlong(pts, (t - ls.t1) / ls.out); dot(pt[0], pt[1], 7, C.sync);
+      label(expert ? 'Sync' : 'the time', pt[0] + 12, pt[1] - 12, { size: 10, color: C.sync, anchor: 'l' });
+    }
+    if (t >= ls.t3True && t <= ls.t4 && ls.back > 0) {
+      pt = pointAlong(pts, 1 - (t - ls.t3True) / ls.back); dot(pt[0], pt[1], 7, C.req);
+      label(expert ? 'Delay_Req' : 'the reply', pt[0] + 12, pt[1] - 12, { size: 10, color: C.req, anchor: 'l' });
+    }
+  }
+  function drawScope(st, cx, cy, sw, sh) {
+    ctx.fillStyle = 'rgb(8,23,13)'; ctx.fillRect(cx - sw / 2, cy - sh / 2, sw, sh);
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.strokeRect(cx - sw / 2, cy - sh / 2, sw, sh);
+    label(expert ? 'oscope' : 'oscilloscope', cx, cy - sh / 2 - 12, { size: 14, bold: true });
+    var half = Math.max(10, Math.abs(st.te)), usable = sw / 2 - 14, centre = (st.arrL + st.arrR) / 2;
+    var xL = cx + (st.arrL - centre) / half * usable, xR = cx + (st.arrR - centre) / half * usable;
+    var y1 = cy - sh * 0.12, y2 = cy + sh * 0.36, step = 24;
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(cx - sw / 2 + 6, y1); ctx.lineTo(xL, y1); ctx.lineTo(xL, y1 - step); ctx.lineTo(cx + sw / 2 - 6, y1 - step);
+    ctx.strokeStyle = C.sync; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx - sw / 2 + 6, y2); ctx.lineTo(xR, y2); ctx.lineTo(xR, y2 - step); ctx.lineTo(cx + sw / 2 - 6, y2 - step);
+    ctx.strokeStyle = C.req; ctx.stroke();
+    var topY = cy - sh / 2 - 26;
+    line(xL, y1 - step, xL, topY - 16, C.sync, 1, true);
+    line(xR, y2 - step, xR, topY - 16, C.req, 1, true);
+    var zero = Math.abs(st.te) < 0.005;
+    var txt = expert ? 'tₑ = ' + sf(st.te, 2) + ' ns' : 'gap between the flashes: ' + sf(st.te, 2) + ' ns';
+    var tx = Math.min(LW - 8, Math.max(8, cx));
+    ctx.font = 'bold 20px ' + MONO; var tw = ctx.measureText(txt).width / 2 + 8;
+    tx = Math.min(LW - tw, Math.max(tw, cx));
+    label(txt, tx, topY - 30, { size: 20, color: zero ? C.seen : '#fff', bold: true, mono: true });
+    label('full width ' + f(2 * half * (sw / 2) / usable, 0) + ' ns', cx, cy + sh / 2 + 10, { size: 9, color: C.dim, mono: true });
+  }
+  function draw(now) {
+    var st = R.derive(p), g = geom(), w = g.w, h = g.h;
+    var tt = simTime(now), t = tt - Math.floor(tt / st.cycle) * st.cycle;
+    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, w, h);
+    var baseY = g.baseY, trW = 64, trH = 92, trLx = g.trLx, trRx = g.trRx, ledLx = g.ledLx, ledRx = g.ledRx, midX = g.midX, span = g.span, pdX = g.pdX;
+    var ttW = 92, ttX = midX, ttY = h * 0.86, scW = 200, scH = 112, scY = g.scY;
+    var scX = Math.min(w - scW / 2 - 8, Math.max(scW / 2 + 8, pdX));
+
+    var ptsL = cablePoints(ttX - ttW / 2 + 16, ttY - ttW / 2, trLx, baseY + trH / 2, p.lenL);
+    var ptsR = cablePoints(ttX + ttW / 2 - 16, ttY - ttW / 2, trRx, baseY + trH / 2, p.lenR);
+    strokePoints(ptsL, C.line, 2); strokePoints(ptsR, C.line, 2);
+    var labL = pointAlong(ptsL, 0.55), labR = pointAlong(ptsR, 0.55);
+    label(expert ? 'PTP' : 'cable', labL[0] - 52, labL[1], { size: 17, bold: true });
+    label(f(p.lenL, 0) + ' m', labL[0] - 52, labL[1] + 18, { size: 11, color: C.dim, mono: true });
+    label(expert ? 'PTP' : 'cable', labR[0] + 52, labR[1], { size: 17, bold: true });
+    label(f(p.lenR, 0) + ' m', labR[0] + 52, labR[1] + 18, { size: 11, color: C.dim, mono: true });
+    if (carol) {
+      if (p.hidL !== 0) label('hidden ' + sf(p.hidL, 0) + ' ns', labL[0] - 52, labL[1] + 34, { size: 11, color: C.hidden, mono: true });
+      if (p.hidR !== 0) label('hidden ' + sf(p.hidR, 0) + ' ns', labR[0] + 52, labR[1] + 34, { size: 11, color: C.hidden, mono: true });
+    }
+    drawMessages(st.left, ptsL, t); drawMessages(st.right, ptsR, t);
+
+    box(ttX - ttW / 2, ttY - ttW / 2, ttW, ttW, '#fff');
+    label(expert ? 'TT' : 'OFFICE', ttX, ttY - 6, { size: expert ? 30 : 18, bold: true });
+    label(expert ? 'Time Transmitter (root)' : 'sends the time (TT)', ttX, ttY + 22, { size: 9, color: C.dim });
+    clock(ttX + ttW / 2 + 62, ttY, 30, t, st.tSecond, st.cycle, expert ? 'TT clock' : 'office clock', '#fff');
+
+    box(trLx - trW / 2, baseY - trH / 2, trW, trH, '#fff'); box(trRx - trW / 2, baseY - trH / 2, trW, trH, '#fff');
+    label(expert ? 'TR' : 'YARD', trLx, baseY - 4, { size: expert ? 26 : 17, bold: true });
+    label(expert ? 'TR' : 'YARD', trRx, baseY - 4, { size: expert ? 26 : 17, bold: true });
+    label(expert ? 'Time Receiver' : 'sets its clock', trLx, baseY + 24, { size: 8, color: C.dim });
+    label(expert ? 'Time Receiver' : 'sets its clock', trRx, baseY + 24, { size: 8, color: C.dim });
+    var ckY = baseY - trH / 2 - 62;
+    clock(trLx - 6, ckY, 30, t - st.left.theta, st.tSecond, st.cycle, expert ? 'left TR clock' : 'left yard clock', C.sync);
+    clock(trRx + 6, ckY, 30, t - st.right.theta, st.tSecond, st.cycle, expert ? 'right TR clock' : 'right yard clock', C.req);
+    if (carol) {
+      var bt = expert ? 'behind TT by ' : 'really behind by ';
+      label(bt + sf(st.left.theta) + ' ns', Math.max(trLx - 6, 92), ckY - 60, { size: 11, color: C.hidden, mono: true });
+      label(bt + sf(st.right.theta) + ' ns', Math.min(trRx + 6, w - 92), ckY - 60, { size: 11, color: C.hidden, mono: true });
+    }
+
+    var litL = t >= st.fireL, litR = t >= st.fireR;
+    line(trLx + trW / 2, baseY - 12, ledLx - 7, baseY - 12, C.line); line(trRx - trW / 2, baseY - 12, ledRx + 7, baseY - 12, C.line);
+    if (litL) dot(ledLx, baseY - 12, 15, C.led, 0.30);
+    if (litR) dot(ledRx, baseY - 12, 15, C.led, 0.30);
+    dot(ledLx, baseY - 12, 7, litL ? C.led : 'rgb(64,64,64)'); dot(ledRx, baseY - 12, 7, litR ? C.led : 'rgb(64,64,64)');
+    label(expert ? 'LED' : 'light', ledLx, baseY - 34, { size: 9, color: C.dim });
+    label(expert ? 'LED' : 'light', ledRx, baseY - 34, { size: 9, color: C.dim });
+    var fr;
+    if (litL) { fr = st.airL > 0 ? Math.min(1, (t - st.fireL) / st.airL) : 1; ctx.globalAlpha = fr < 1 ? 1 : 0.45; line(ledLx, baseY - 12, ledLx + (pdX - 8 - ledLx) * fr, baseY - 12, C.led, 2); ctx.globalAlpha = 1; }
+    if (litR) { fr = st.airR > 0 ? Math.min(1, (t - st.fireR) / st.airR) : 1; ctx.globalAlpha = fr < 1 ? 1 : 0.45; line(ledRx, baseY - 12, ledRx + (pdX + 8 - ledRx) * fr, baseY - 12, C.led, 2); ctx.globalAlpha = 1; }
+
+    ctx.fillStyle = t >= st.arrL ? C.sync : 'rgb(77,77,77)'; ctx.fillRect(pdX - 12, baseY - 22, 9, 20);
+    ctx.fillStyle = t >= st.arrR ? C.req : 'rgb(77,77,77)'; ctx.fillRect(pdX + 3, baseY - 22, 9, 20);
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; ctx.strokeRect(pdX - 12, baseY - 22, 9, 20); ctx.strokeRect(pdX + 3, baseY - 22, 9, 20);
+    line(pdX - 7, baseY - 22, scX - 7, scY + scH / 2, C.line); line(pdX + 7, baseY - 22, scX + 7, scY + scH / 2, C.line);
+
+    var dimY = baseY + 30;
+    line(ledLx, dimY, pdX - 4, dimY, C.line, 1); line(pdX + 4, dimY, ledRx, dimY, C.line, 1);
+    line(ledLx, dimY - 7, ledLx, dimY + 7, C.line, 1); line(ledRx, dimY - 7, ledRx, dimY + 7, C.line, 1);
+    line(pdX - 4, dimY - 9, pdX - 4, dimY + 9, C.line, 1); line(pdX + 4, dimY - 9, pdX + 4, dimY + 9, C.line, 1);
+    var x = p.scope * p.d, atMiddle = Math.abs(p.scope) < 0.0001;
+    label(atMiddle ? 'd = ' + f(p.d) + ' m' : 'd + x = ' + f(p.d + x, 2) + ' m', (ledLx + pdX) / 2, dimY + 16, { size: 13, mono: true });
+    label(atMiddle ? 'd = ' + f(p.d) + ' m' : 'd - x = ' + f(p.d - x, 2) + ' m', (ledRx + pdX) / 2, dimY + 16, { size: 13, mono: true });
+    ctx.globalAlpha = 0.7; line(midX, baseY + 6, midX, dimY + 30, C.seen, 1, true); ctx.globalAlpha = 1;
+    label('middle', midX, dimY + 40, { size: 9, color: C.seen });
+    if (st.sZero !== null && Math.abs(st.sZero) > 0.002) {
+      var zx = midX + st.sZero * span;
+      ctx.globalAlpha = 0.8; line(zx, baseY + 6, zx, dimY + 30, C.hidden, 1, true); ctx.globalAlpha = 1;
+      label(expert ? 'te = 0 here' : 'no gap here', zx, dimY + 52, { size: 9, color: C.hidden });
+    }
+    drawScope(st, scX, scY, scW, scH);
+    label('drag the oscilloscope sideways', 12, h - 12, { size: 10, color: C.dim, anchor: 'l' });
+    label('cycle ' + f(t, 0) + ' of ' + f(st.cycle, 0) + ' ns', w - 12, h - 12, { size: 10, color: C.dim, mono: true, anchor: 'r' });
+
+    // the five-step chains
+    var phL = R.phase(t, st.left, st.fireL), phR = R.phase(t, st.right, st.fireR);
+    setChain('L', phL); setChain('R', phR);
+  }
+  var lastPh = { L: -1, R: -1 };
+  function setChain(side, ph) {
+    var ch = $('chain' + side);
+    if (lastPh[side] === ph && ch.querySelector('.active')) return;
+    lastPh[side] = ph;
+    var n = ch.children;
+    for (var i = 0; i < n.length; i++) n[i].className = 'node' + (i === ph ? ' active' : '');
+  }
+  function frame(now) { draw(now); window.requestAnimationFrame(frame); }
+
+  // ---- drag the oscilloscope
+  var grabbed = false, grabOffset = 0;
+  function pt(e) { var r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / scale, (e.clientY - r.top) / scale]; }
+  function wireDrag() {
+    cv.addEventListener('pointerdown', function (e) {
+      var q = pt(e);
+      if (!onScope(q[0], q[1])) return;
+      grabbed = true; grabOffset = geom().pdX - q[0];
+      try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+      cv.style.cursor = 'grabbing'; e.preventDefault();
+    });
+    cv.addEventListener('pointermove', function (e) {
+      var q = pt(e);
+      if (!grabbed) { cv.style.cursor = onScope(q[0], q[1]) ? 'grab' : 'default'; return; }
+      var g = geom(), s = Math.min(1, Math.max(-1, (q[0] + grabOffset - g.midX) / g.span));
+      if (Math.abs(s) < 0.04) s = 0;
+      p.scope = s; render(); e.preventDefault();
+    });
+    function end() { grabbed = false; cv.style.cursor = 'default'; }
+    cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+  }
+
+  // ---- intro and FAQ
+  function showIntro(on) { $('intro').hidden = !on; }
+  function buildFAQ() {
+    var items = window.BACKYARD_FAQ || [];
+    $('faqBody').innerHTML = items.map(function (it) {
+      // v0.2.1: optional links under an answer (only https URLs are rendered)
+      var links = (it.links || []).filter(function (l) { return /^https:\/\//.test(l.url); }).map(function (l) {
+        return '<p class="faqlink"><a href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(l.label) + '</a></p>';
+      }).join('');
+      return '<h4>' + esc(it.q) + '</h4><p>' + esc(it.a) + '</p>' + links;
+    }).join('');
+  }
+
+  function init() {
+    $('panelL').innerHTML = panelHTML('L'); $('panelR').innerHTML = panelHTML('R');
+    cv = $('rig'); ctx = cv.getContext('2d');
+    $('ver').textContent = 'v' + (window.Backyard ? window.Backyard.version : R.version);
+
+    $('btnYard').onclick = theYard; $('btnSwap').onclick = swapCables; $('btnTwo').onclick = stepTwo; $('btnHide').onclick = hideTwo;
+    $('btnPause').onclick = function () { togglePause(); render(); };
+    $('btnRestart').onclick = resetAll;
+    $('segPlain').onclick = function () { setExpert(false); }; $('segExpert').onclick = function () { setExpert(true); };
+    $('carol').onchange = function () { carol = $('carol').checked; render(); };
+    $('btnMiddle').onclick = function () { p.scope = 0; render(); };
+    $('comp').onchange = function () { p.compensate = $('comp').checked; restart(); render(); };
+    $('lock').onchange = function () { p.lockGauge = $('lock').checked; render(); };
+    $('btnWhat').onclick = function () { showIntro(true); };
+    $('introX').onclick = function () { showIntro(false); };
+    $('btnFAQ').onclick = function () { var d = $('faq'); if (d.showModal) d.showModal(); else d.setAttribute('open', ''); };
+    $('faqX').onclick = function () { var d = $('faq'); if (d.close) d.close(); else d.removeAttribute('open'); };
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') showIntro(false); });
+
+    slider($('scope'), function () { return p.scope; }, function (v) { p.scope = Math.abs(v) < 0.04 ? 0 : v; });
+    slider($('d'), function () { return p.d; }, function (v) { p.d = v; });
+    slider($('air'), function () { return p.epsAir; }, function (v) { p.epsAir = v; });
+    slider($('speed'), function () { return speed; }, function (v) { setSpeed(v); });
+    slider($('kappa'), function () { return p.kappa; }, function (v) { p.kappa = v; });
+    slider($('gap'), function () { return p.evGap; }, function (v) { p.evGap = v; });
+    ['L', 'R'].forEach(function (s) {
+      slider($('len' + s), function () { return p['len' + s]; }, function (v) { p['len' + s] = v; });
+      slider($('eps' + s), function () { return p['eps' + s]; }, function (v) { p['eps' + s] = v; });
+      slider($('hid' + s), function () { return p['hid' + s]; }, function (v) { p['hid' + s] = v; });
+      $('epsH' + s).onclick = function () { p['eps' + s] = 0.5; render(); };
+      $('hid0' + s).onclick = function () { p['hid' + s] = 0; render(); };
+    });
+
+    buildFAQ(); wireDrag(); resize(); render();
+    window.addEventListener('resize', resize);
+    window.requestAnimationFrame(frame);
+  }
+  function setExpert(v) { expert = v; try { localStorage.setItem('kevinsbackyard.expert', v ? '1' : '0'); } catch (e) {} render(); }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+
+
+// ---- Scale section (v0.2.0): one round trip, from a back yard to the Moon ----
+(function () {
+  'use strict';
+  var R = window.Rig, rungs = R.rungs(), cur = 0, share = 0.5;
+  function $(id) { return document.getElementById(id); }
+  function row(k, v, cls) { return '<div class="row"><span>' + k + '</span><b class="' + cls + '">' + v + '</b></div>'; }
+  function render() {
+    var r = rungs[cur], L = R.scaleLink(r, share), f = R.fmtTime, half = L.rtt / 2;
+    var bs = $('rungs').children;
+    for (var i = 0; i < bs.length; i++) bs[i].className = i === cur ? 'sel' : '';
+    $('sOut').style.width = (100 * L.eps) + '%';
+    $('share').value = Math.round(share * 100);
+    $('shareV').textContent = Math.round(share * 100) + '% out';
+    var dist = r.metres >= 1000 ? (r.metres / 1000).toLocaleString('en-US') + ' km' : r.metres + ' m';
+    $('sSeen').innerHTML =
+      row('Distance (' + r.medium + ')', dist, 'soft') +
+      row('Round trip, there and back', f(L.rtt), 'seen') +
+      row('So it assumes, each way', f(half), 'seen') +
+      row('Clock error it reports', '0', 'seen');
+    $('sHid').innerHTML =
+      row('Really took, out', f(L.out), 'hid') +
+      row('Really took, back', f(L.back), 'hid') +
+      row('Real clock error', (Math.abs(L.theta) < 1e-9 * L.rtt ? '0' : f(L.theta)), 'hid');
+    $('sNote').innerHTML = r.note + ' The round trip is measured exactly. Whatever the split, both ends report a clock error of zero. ' +
+      'The largest error that can hide here is <b>&plusmn;' + f(half) + '</b>, half the round trip.';
+  }
+  function init() {
+    if (!$('scale')) return;
+    rungs.forEach(function (r, i) {
+      var b = document.createElement('button'); b.textContent = r.name; b.type = 'button';
+      b.onclick = function () { cur = i; render(); }; $('rungs').appendChild(b);
+    });
+    $('share').oninput = function () { share = $('share').value / 100; render(); };
+    $('shareHalf').onclick = function () { share = 0.5; render(); };
+    render();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+
+</script>
+<script>
+// app2.js -- Kevin's Backyard (web), DAEDAELUS. v0.3.0, 02026-DEC-11.
+// The sections below the rig: the testbed figure, NTP view, experiments over time with TR-0096 export,
+// and the prediction sheet. Model: src/scenarios.js (window.Backyard). Everything shown is MODELLED.
+(function () {
+  'use strict';
+  var B = window.Backyard, R = window.Rig;
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function f1(x) { return x == null ? '–' : (Math.round(x * 10) / 10).toFixed(1); }
+  function download(name, text, type) {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type: type || 'text/plain' }));
+    a.download = name; document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+
+  // ---------------------------------------------------------------- 1. NTP view (follows the main screen)
+  function ntpBar(n, carol) {
+    var half = n.delta / 2, W = 100;
+    function pos(v) { return Math.max(0, Math.min(W, 50 + 50 * v / (half || 1))); }
+    return '<div class="ibar"><div class="iband" title="all the exchange can say: the true offset is in here"></div>' +
+      '<div class="imark seenm" style="left:' + pos(n.thetaHat) + '%" title="theta-hat"></div>' +
+      (carol ? '<div class="imark hidm" style="left:' + pos(n.trueOffset) + '%" title="true offset"></div>' : '') +
+      '</div><div class="ilab"><span>' + f1(-half) + '</span><span>theta-hat ' + f1(n.thetaHat) + '</span><span>' + f1(half) + '</span></div>';
+  }
+  function renderNTP(p, st, carol) {
+    var v = B.ntpView(p), rows = '';
+    [['Left link', v.left], ['Right link', v.right]].forEach(function (x) {
+      var n = x[1];
+      rows += '<div class="ncol"><h3>' + x[0].toUpperCase() + '</h3>' +
+        '<div class="mono ts">T1 ' + f1(n.T1) + '  T2 ' + f1(n.T2) + '  T3 ' + f1(n.T3) + '  T4 ' + f1(n.T4) + '</div>' +
+        '<p><span class="seen">theta-hat = ((T2 − T1) + (T3 − T4)) / 2 = ' + f1(n.thetaHat) + ' ns</span><br>' +
+        '<span class="seen">delta = (T4 − T1) − (T3 − T2) = ' + f1(n.delta) + ' ns</span><br>' +
+        '<span class="seen">so the true offset lies in [' + f1(n.lo) + ', ' + f1(n.hi) + '] ns</span>' +
+        (carol ? '<br><span class="hid">true offset ' + f1(n.trueOffset) + ' ns (' + Math.round(100 * n.used) + '% of the way to the edge)</span>' : '') +
+        '</p>' + ntpBar(n, carol) + '</div>';
+    });
+    $('ntpCols').innerHTML = rows;
+    $('ntpScope').innerHTML = 'Oscilloscope: <b class="hid">' + f1(v.te) + ' ns</b>. All the two exchanges together can say is that it lies between <b class="seen">' +
+      f1(v.scopeLo) + '</b> and <b class="seen">' + f1(v.scopeHi) + '</b> ns. NTP carries half the round trip into its root distance, an error bound it publishes; PTP reports no such bound.';
+  }
+
+  // ---------------------------------------------------------------- 2-5. experiments over time
+  var presets = B.presets(), cur = 0, lastRes = null;
+  var STATE_COL = { SLAVE: '#3f9a4a', MASTER: '#3f9a4a', UNCALIBRATED: '#c9a227', LISTENING: '#8c6d1f', PRE_MASTER: '#8c6d1f',
+                    HOLDOVER: '#c9731f', FAULTY: '#a33a30' };
+  function runPreset(i) {
+    cur = i;
+    var sc = JSON.parse(JSON.stringify(presets[i]));
+    sc.rig = Object.assign(R.defaults(), { scope: 0 });
+    lastRes = B.run(sc);
+    var btns = $('expBtns').querySelectorAll('button');
+    for (var k = 0; k < btns.length; k++) btns[k].classList.toggle('sel', k === i);
+    $('expClaim').textContent = presets[i].claim;
+    drawTimeline(lastRes);
+    renderTable(lastRes);
+    renderClass(lastRes);
+  }
+  function drawTimeline(res) {
+    var s = res.samples, n = s.length, W = 860, H = 250, x0 = 120, x1 = W - 20, y0 = 20, y1 = 150;
+    var vals = [0]; s.forEach(function (e) { vals.push(e.te); if (e.L.reported != null) vals.push(e.L.reported); });
+    var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals); if (hi - lo < 10) { hi = lo + 10; }
+    var pad = (hi - lo) * 0.15; lo -= pad; hi += pad;
+    function X(k) { return x0 + (x1 - x0) * (k + 0.5) / n; }
+    function Y(v) { return y1 - (y1 - y0) * (v - lo) / (hi - lo); }
+    var svg = ['<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Oscilloscope reading and reported offsets for each sync interval; the same numbers are in the table below">'];
+    svg.push('<rect width="' + W + '" height="' + H + '" fill="#000"/>');
+    [lo, 0, hi].forEach(function (v, i) {
+      var yy = Y(v); svg.push('<line x1="' + x0 + '" x2="' + x1 + '" y1="' + yy + '" y2="' + yy + '" stroke="#333" stroke-dasharray="' + (i === 1 ? '0' : '3 3') + '"/>');
+      svg.push('<text x="' + (x0 - 6) + '" y="' + (yy + 4) + '" fill="#8c8c8c" font-size="11" text-anchor="end">' + f1(v) + ' ns</text>');
+    });
+    var pr = '', pl = '';
+    s.forEach(function (e, k) {
+      pr += (k ? 'L' : 'M') + X(k) + ',' + Y(e.te);
+      if (e.L.reported != null) pl += (pl && s[k - 1] && s[k - 1].L.reported != null ? 'L' : 'M') + X(k) + ',' + Y(e.L.reported);
+    });
+    svg.push('<path d="' + pl + '" stroke="rgb(115,230,128)" stroke-width="3" fill="none"/>');
+    svg.push('<path d="' + pr + '" stroke="rgb(255,115,102)" stroke-width="2" fill="none"/>');
+    var w0 = (x1 - x0) / n, firstInv = -1;
+    s.forEach(function (e, k) {
+      if (e.inverted) {
+        svg.push('<rect x="' + (x0 + w0 * k) + '" y="' + y0 + '" width="' + w0 + '" height="' + (y1 - y0) + '" fill="rgba(255,209,77,.13)"/>');
+        if (firstInv < 0) firstInv = k;
+      }
+    });
+    if (firstInv >= 0) svg.push('<text x="' + (x0 + w0 * firstInv + 4) + '" y="' + (y0 + 14) + '" fill="#ffd14d" font-size="11">shaded: two events stamped in the wrong order</text>');
+    s.forEach(function (e, k) { svg.push('<circle cx="' + X(k) + '" cy="' + Y(e.te) + '" r="3.5" fill="rgb(255,115,102)"/>'); });
+    (res.scenario.events || []).forEach(function (ev) {
+      var lab = ev.type === 'flap' ? 'flap' : ev.type === 'cut' ? (ev.dir === 'out' ? 'cut office\u2192yard' : 'cut yard\u2192office') :
+                ev.type === 'path' ? (ev.dHid ? '+' + ev.dHid + ' ns one way' : 'path change') : 'to grandmaster ' + ev.to;
+      var xx = x0 + w0 * ev.at;
+      svg.push('<line x1="' + xx + '" x2="' + xx + '" y1="' + y0 + '" y2="' + (y1 + 80) + '" stroke="#ffd14d" stroke-dasharray="2 3"/>');
+      svg.push('<text x="' + (xx + 3) + '" y="' + (y1 - 4) + '" fill="#ffd14d" font-size="10.5">' + (ev.link === 'L' ? 'left: ' : 'right: ') + lab + '</text>');
+    });
+    var rowsY = [[168, 'left yard', function (e) { return e.L.yard; }], [190, 'left office', function (e) { return e.L.office; }],
+                 [212, 'right yard', function (e) { return e.R.yard; }]];
+    rowsY.forEach(function (r) {
+      svg.push('<text x="' + (x0 - 6) + '" y="' + (r[0] + 12) + '" fill="#bdbdbd" font-size="11" text-anchor="end">' + r[1] + '</text>');
+      s.forEach(function (e, k) {
+        var w = (x1 - x0) / n, st = r[2](e);
+        svg.push('<rect x="' + (x0 + w * k + 1) + '" y="' + r[0] + '" width="' + (w - 2) + '" height="16" fill="' + (STATE_COL[st] || '#555') + '"><title>' + st + '</title></rect>');
+      });
+    });
+    s.forEach(function (e, k) { if (k % 2 === 0) svg.push('<text x="' + X(k) + '" y="' + (H - 6) + '" fill="#8c8c8c" font-size="10" text-anchor="middle">' + k + '</text>'); });
+    svg.push('<text x="' + x1 + '" y="14" fill="rgb(255,115,102)" font-size="11" text-anchor="end">red: the oscilloscope (outside view)</text>');
+    svg.push('<text x="' + x0 + '" y="14" fill="rgb(115,230,128)" font-size="11">green: offset the left yard computer reports (gaps: no sync)</text>');
+    svg.push('</svg>');
+    $('expChart').innerHTML = svg.join('');
+  }
+  function renderTable(res) {
+    var h = '<table class="tt"><thead><tr><th>interval</th><th>left yard</th><th>left office</th><th>right yard</th><th>left reports</th><th>right reports</th><th class="hidc">left really behind</th><th class="hidc">right really behind</th><th class="hidc">oscilloscope</th><th>stamps vs scope</th></tr></thead><tbody>';
+    res.samples.forEach(function (e) {
+      h += '<tr><td>' + e.epoch + '</td><td>' + e.L.yard + (e.L.basis === 'inferred' ? ' (stale delay)' : '') + '</td><td>' + e.L.office + '</td><td>' + e.R.yard +
+           '</td><td class="seen">' + (e.L.reported == null ? 'no sync' : f1(e.L.reported)) + '</td><td class="seen">' + (e.R.reported == null ? 'no sync' : f1(e.R.reported)) +
+           '</td><td class="hid">' + f1(e.L.E) + '</td><td class="hid">' + f1(e.R.E) + '</td><td class="hid">' + f1(e.te) + '</td><td>' + (e.inverted ? '<b class="warnc">order flipped</b>' : 'agree') + '</td></tr>';
+    });
+    $('expTable').innerHTML = h + '</tbody></table>';
+  }
+  function renderClass(res) {
+    var out = [];
+    ['L', 'R'].forEach(function (side) { ['yard', 'office'].forEach(function (end) {
+      var c = res.classification[side][end];
+      var txt = c.flaps.length ? c.flaps.map(function (f) {
+        return '<span class="flap ' + f.colour + '">' + f.colour + '</span> ' + esc(f.path.join(' → ')) + ' <span class="note">(' + f.outcome + (f.G ? ', ' + f.G + ' decision on a timer' : '') + ')</span>';
+      }).join('<br>') : '<span class="note">no flaps</span>';
+      if (c.openOutage) txt += '<br><span class="flap red">open</span> outage, now ' + esc(c.openOutage.path.slice(-1)[0]);
+      out.push('<div class="crec"><b>' + (side === 'L' ? 'Left' : 'Right') + ' link, ' + end + ' end</b><div>' + txt + '</div></div>');
+    }); });
+    $('expClass').innerHTML = out.join('');
+  }
+
+  // ---------------------------------------------------------------- 6. prediction sheet
+  function predCfg() { return { d: parseFloat($('pd').value), extraM: parseFloat($('pext').value), ppb: parseFloat($('pppb').value), lenL: 100, lenR: 30, fibreNsPerM: 4.9 }; }
+  function renderPred() {
+    var cfg = predCfg();
+    $('pdV').textContent = cfg.d + ' m'; $('pextV').textContent = cfg.extraM + ' m'; $('pppbV').textContent = cfg.ppb + ' ppb';
+    var h = '<table class="tt pred"><thead><tr><th>#</th><th>Experiment</th><th>Prediction</th><th>If everything were symmetric</th><th>Depends on</th><th>What it shows</th></tr></thead><tbody>';
+    B.predictionSheet(cfg).forEach(function (k) {
+      h += '<tr><td><b>' + k.id + '</b></td><td><b>' + esc(k.title) + '</b><br><span class="note">' + esc(k.setup) + '</span></td><td class="mono">' + esc(k.formula) + '</td><td class="mono">' + (k.ideal == null ? '–' : k.ideal + ' ns') + '</td><td>' + esc(k.dependsOn) + '</td><td>' + esc(k.tests) + '</td></tr>';
+    });
+    $('predTable').innerHTML = h + '</tbody></table>';
+  }
+  function predMarkdown() {
+    var cfg = predCfg(), L = ["# Kevin's Backyard: what the oscilloscope will read", '',
+      'MODELLED prediction, written ' + new Date().toISOString().slice(0, 10) + ', before any rig was built. Kevin\'s Backyard ' + B.version + '.', '',
+      'Unknowns: C = difference of the two cables\' one-way asymmetry (each with its office port) / 2; P = difference of the two yard computers\' timestamping asymmetry / 2; Z = LED and photodiode latency difference; Q = oscilloscope channel skew. te(x) = S + 2x/c, S = C + P + Z + Q.', '',
+      '| # | Experiment | Setup | Prediction | If symmetric | Depends on | What it shows |', '|---|---|---|---|---|---|---|'];
+    B.predictionSheet(cfg).forEach(function (k) { L.push('| ' + [k.id, k.title, k.setup, k.formula, k.ideal == null ? '-' : k.ideal + ' ns', k.dependsOn, k.tests].join(' | ') + ' |'); });
+    return L.join('\n') + '\n';
+  }
+
+  function init() {
+    if (!$('ntpCols')) return;
+    $('testbedFig').innerHTML = window.BACKYARD_TESTBED || '';
+    (window.BackyardHooks = window.BackyardHooks || []).push(renderNTP);
+    $('expBtns').innerHTML = presets.map(function (p, i) { return '<button data-i="' + i + '">' + esc(p.title) + '</button>'; }).join('');
+    $('expBtns').onclick = function (e) { var b = e.target.closest('button'); if (b) runPreset(+b.dataset.i); };
+    $('dlTrace').onclick = function () { download('kevins-backyard-' + lastRes.name + '-trace.jsonl', B.toJSONL(lastRes.trace), 'application/x-ndjson'); };
+    $('dlSamples').onclick = function () { download('kevins-backyard-' + lastRes.name + '-samples.jsonl', B.toJSONL(lastRes.samples), 'application/x-ndjson'); };
+    $('dlManifest').onclick = function () { download('kevins-backyard-' + lastRes.name + '-manifest.json', JSON.stringify(B.manifest(lastRes), null, 1), 'application/json'); };
+    $('dlDesc').onclick = function () { download('ptp-slave.desc', B.DESC_SLAVE + '\n'); };
+    ['pd', 'pext', 'pppb'].forEach(function (id) { $(id).addEventListener('input', renderPred); });
+    $('dlPred').onclick = function () { download('kevins-backyard-predictions.md', predMarkdown(), 'text/markdown'); };
+    runPreset(0); renderPred();
+    if (window.BackyardMain) window.BackyardMain.render();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+
+</script>
+</body>
+</html>

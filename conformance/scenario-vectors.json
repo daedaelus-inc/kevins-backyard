@@ -1,0 +1,1726 @@
+{
+ "contract": "Kevin's Backyard scenarios",
+ "version": "0.3.0",
+ "presets": [
+  {
+   "name": "flap-changes-asymmetry",
+   "samples": [
+    {
+     "epoch": 0,
+     "te": 0,
+     "L": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 0,
+      "reported": 0,
+      "gm": "A",
+      "out": 500,
+      "back": 500,
+      "basis": "frame"
+     },
+     "R": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 0,
+      "reported": 0,
+      "gm": "A",
+      "out": 150,
+      "back": 150,
+      "basis": "frame"
+     },
+     "inverted": false
+    },
+    {
+     "epoch": 1,
+     "te": 0,
+     "L": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 0,
+      "reported": 0,
+      "gm": "A",
+      "out": 500,
+      "back": 500,
+      "basis": "frame"
+     },
+     "R": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 0,
+      "reported": 0,
+      "gm": "A",
+      "out": 150,
+      "back": 150,
+      "basis": "frame"
+     },
+     "inverted": false
+    },
+    {
+     "epoch": 2,
+     "te": 0,
+     "L": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 0,
+      "reported": 0,
+      "gm": "A",
+      "out": 500,
+      "back": 500,
+      "basis": "frame"
+     },
+     "R": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 0,
+      "reported": 0,
+      "gm": "A",
+      "out": 150,
+      "back": 150,
+      "basis": "frame"
+     },
+     "inverted": false
+    },
+    {
+     "epoch": 3,
+     "te": 0,
+     "L": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 0,
+      "reported": 0,
+      "gm": "A",
+      "out": 500,
+      "back": 500,
+      "basis": "frame"
+     },
+     "R": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 0,
+      "reported": 0,
+      "gm": "A",
+      "out": 150,
+      "back": 150,
+      "basis": "frame"
+     },
+     "inverted": false
+    },
+    {
+     "epoch": 4,
+     "te": 0,
+     "L": {
+      "yard": "FAULTY",
+      "office": "FAULTY",
+      "E": 0,
+      "reported": null,
+      "gm": "A",
+      "out": 500,
+      "back": 500,
+      "basis": null
+     },
+     "R": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 0,
+      "reported": 0,
+      "gm": "A",
+      "out": 150,
+      "back": 150,
+      "basis": "frame"
+     },
+     "inverted": false
+    },
+    {
+     "epoch": 5,
+     "te": 0,
+     "L": {
+      "yard": "FAULTY",
+      "office": "FAULTY",
+      "E": 0,
+      "reported": null,
+      "gm": "A",
+      "out": 500,
+      "back": 500,
+      "basis": null
+     },
+     "R": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 0,
+      "reported": 0,
+      "gm": "A",
+      "out": 150,
+      "back": 150,
+      "basis": "frame"
+     },
+     "inverted": false
+    },
+    {
+     "epoch": 6,
+     "te": 0,
+     "L": {
+      "yard": "LISTENING",
+      "office": "MASTER",
+      "E": 0,
+      "reported": null,
+      "gm": "A",
+      "out": 540,
+      "back": 500,
+      "basis": null
+     },
+     "R": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 0,
+      "reported": 0,
+      "gm": "A",
+      "out": 150,
+      "back": 150,
+      "basis": "frame"
+     },
+     "inverted": false
+    },
+    {
+     "epoch": 7,
+     "te": 20,
+     "L": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 20,
+      "reported": 0,
+      "gm": "A",
+      "out": 540,
+      "back": 500,
+      "basis": "frame"
+     },
+     "R": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 0,
+      "reported": 0,
+      "gm": "A",
+      "out": 150,
+      "back": 150,
+      "basis": "frame"
+     },
+     "inverted": false
+    },
+    {
+     "epoch": 8,
+     "te": 20,
+     "L": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 20,
+      "reported": 0,
+      "gm": "A",
+      "out": 540,
+      "back": 500,
+      "basis": "frame"
+     },
+     "R": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 0,
+      "reported": 0,
+      "gm": "A",
+      "out": 150,
+      "back": 150,
+      "basis": "frame"
+     },
+     "inverted": false
+    },
+    {
+     "epoch": 9,
+     "te": 20,
+     "L": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 20,
+      "reported": 0,
+      "gm": "A",
+      "out": 540,
+      "back": 500,
+      "basis": "frame"
+     },
+     "R": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 0,
+      "reported": 0,
+      "gm": "A",
+      "out": 150,
+      "back": 150,
+      "basis": "frame"
+     },
+     "inverted": false
+    },
+    {
+     "epoch": 10,
+     "te": 20,
+     "L": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 20,
+      "reported": 0,
+      "gm": "A",
+      "out": 540,
+      "back": 500,
+      "basis": "frame"
+     },
+     "R": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 0,
+      "reported": 0,
+      "gm": "A",
+      "out": 150,
+      "back": 150,
+      "basis": "frame"
+     },
+     "inverted": false
+    },
+    {
+     "epoch": 11,
+     "te": 20,
+     "L": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 20,
+      "reported": 0,
+      "gm": "A",
+      "out": 540,
+      "back": 500,
+      "basis": "frame"
+     },
+     "R": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 0,
+      "reported": 0,
+      "gm": "A",
+      "out": 150,
+      "back": 150,
+      "basis": "frame"
+     },
+     "inverted": false
+    },
+    {
+     "epoch": 12,
+     "te": 20,
+     "L": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 20,
+      "reported": 0,
+      "gm": "A",
+      "out": 540,
+      "back": 500,
+      "basis": "frame"
+     },
+     "R": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 0,
+      "reported": 0,
+      "gm": "A",
+      "out": 150,
+      "back": 150,
+      "basis": "frame"
+     },
+     "inverted": false
+    },
+    {
+     "epoch": 13,
+     "te": 20,
+     "L": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 20,
+      "reported": 0,
+      "gm": "A",
+      "out": 540,
+      "back": 500,
+      "basis": "frame"
+     },
+     "R": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 0,
+      "reported": 0,
+      "gm": "A",
+      "out": 150,
+      "back": 150,
+      "basis": "frame"
+     },
+     "inverted": false
+    },
+    {
+     "epoch": 14,
+     "te": 20,
+     "L": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 20,
+      "reported": 0,
+      "gm": "A",
+      "out": 540,
+      "back": 500,
+      "basis": "frame"
+     },
+     "R": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 0,
+      "reported": 0,
+      "gm": "A",
+      "out": 150,
+      "back": 150,
+      "basis": "frame"
+     },
+     "inverted": false
+    },
+    {
+     "epoch": 15,
+     "te": 20,
+     "L": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 20,
+      "reported": 0,
+      "gm": "A",
+      "out": 540,
+      "back": 500,
+      "basis": "frame"
+     },
+     "R": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 0,
+      "reported": 0,
+      "gm": "A",
+      "out": 150,
+      "back": 150,
+      "basis": "frame"
+     },
+     "inverted": false
+    }
+   ],
+   "flaps": {
+    "L": {
+     "yard": [
+      {
+       "path": [
+        "SLAVE",
+        "FAULTY",
+        "LISTENING",
+        "UNCALIBRATED",
+        "SLAVE"
+       ],
+       "colour": "yellow",
+       "outcome": "restored",
+       "G": 0
+      }
+     ],
+     "office": [
+      {
+       "path": [
+        "MASTER",
+        "FAULTY",
+        "LISTENING",
+        "PRE_MASTER",
+        "MASTER"
+       ],
+       "colour": "yellow",
+       "outcome": "restored",
+       "G": 0
+      }
+     ]
+    },
+    "R": {
+     "yard": [],
+     "office": []
+    }
+   }
+  },
+  {
+   "name": "one-way-cut-back",
+   "samples": [
+    {
+     "epoch": 0,
+     "te": 0,
+     "L": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 0,
+      "reported": 0,
+      "gm": "A",
+      "out": 500,
+      "back": 500,
+      "basis": "frame"
+     },
+     "R": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 0,
+      "reported": 0,
+      "gm": "A",
+      "out": 150,
+      "back": 150,
+      "basis": "frame"
+     },
+     "inverted": false
+    },
+    {
+     "epoch": 1,
+     "te": 0,
+     "L": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 0,
+      "reported": 0,
+      "gm": "A",
+      "out": 500,
+      "back": 500,
+      "basis": "frame"
+     },
+     "R": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 0,
+      "reported": 0,
+      "gm": "A",
+      "out": 150,
+      "back": 150,
+      "basis": "frame"
+     },
+     "inverted": false
+    },
+    {
+     "epoch": 2,
+     "te": 0,
+     "L": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 0,
+      "reported": 0,
+      "gm": "A",
+      "out": 500,
+      "back": 500,
+      "basis": "frame"
+     },
+     "R": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 0,
+      "reported": 0,
+      "gm": "A",
+      "out": 150,
+      "back": 150,
+      "basis": "frame"
+     },
+     "inverted": false
+    },
+    {
+     "epoch": 3,
+     "te": 0,
+     "L": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 0,
+      "reported": 0,
+      "gm": "A",
+      "out": 500,
+      "back": 500,
+      "basis": "frame"
+     },
+     "R": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 0,
+      "reported": 0,
+      "gm": "A",
+      "out": 150,
+      "back": 150,
+      "basis": "frame"
+     },
+     "inverted": false
+    },
+    {
+     "epoch": 4,
+     "te": 0,
+     "L": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 0,
+      "reported": 0,
+      "gm": "A",
+      "out": 500,
+      "back": 500,
+      "basis": "inferred"
+     },
+     "R": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 0,
+      "reported": 0,
+      "gm": "A",
+      "out": 150,
+      "back": 150,
+      "basis": "frame"
+     },
+     "inverted": false
+    },
+    {
+     "epoch": 5,
+     "te": 0,
+     "L": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 0,
+      "reported": 0,
+      "gm": "A",
+      "out": 500,
+      "back": 500,
+      "basis": "inferred"
+     },
+     "R": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 0,
+      "reported": 0,
+      "gm": "A",
+      "out": 150,
+      "back": 150,
+      "basis": "frame"
+     },
+     "inverted": false
+    },
+    {
+     "epoch": 6,
+     "te": 0,
+     "L": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 0,
+      "reported": 0,
+      "gm": "A",
+      "out": 500,
+      "back": 500,
+      "basis": "inferred"
+     },
+     "R": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 0,
+      "reported": 0,
+      "gm": "A",
+      "out": 150,
+      "back": 150,
+      "basis": "frame"
+     },
+     "inverted": false
+    },
+    {
+     "epoch": 7,
+     "te": 40,
+     "L": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 40,
+      "reported": 0,
+      "gm": "A",
+      "out": 540,
+      "back": 500,
+      "basis": "inferred"
+     },
+     "R": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 0,
+      "reported": 0,
+      "gm": "A",
+      "out": 150,
+      "back": 150,
+      "basis": "frame"
+     },
+     "inverted": false
+    },
+    {
+     "epoch": 8,
+     "te": 40,
+     "L": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 40,
+      "reported": 0,
+      "gm": "A",
+      "out": 540,
+      "back": 500,
+      "basis": "inferred"
+     },
+     "R": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 0,
+      "reported": 0,
+      "gm": "A",
+      "out": 150,
+      "back": 150,
+      "basis": "frame"
+     },
+     "inverted": false
+    },
+    {
+     "epoch": 9,
+     "te": 40,
+     "L": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 40,
+      "reported": 0,
+      "gm": "A",
+      "out": 540,
+      "back": 500,
+      "basis": "inferred"
+     },
+     "R": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 0,
+      "reported": 0,
+      "gm": "A",
+      "out": 150,
+      "back": 150,
+      "basis": "frame"
+     },
+     "inverted": false
+    },
+    {
+     "epoch": 10,
+     "te": 40,
+     "L": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 40,
+      "reported": 0,
+      "gm": "A",
+      "out": 540,
+      "back": 500,
+      "basis": "inferred"
+     },
+     "R": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 0,
+      "reported": 0,
+      "gm": "A",
+      "out": 150,
+      "back": 150,
+      "basis": "frame"
+     },
+     "inverted": false
+    },
+    {
+     "epoch": 11,
+     "te": 40,
+     "L": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 40,
+      "reported": 0,
+      "gm": "A",
+      "out": 540,
+      "back": 500,
+      "basis": "inferred"
+     },
+     "R": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 0,
+      "reported": 0,
+      "gm": "A",
+      "out": 150,
+      "back": 150,
+      "basis": "frame"
+     },
+     "inverted": false
+    },
+    {
+     "epoch": 12,
+     "te": 20,
+     "L": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 20,
+      "reported": 0,
+      "gm": "A",
+      "out": 540,
+      "back": 500,
+      "basis": "frame"
+     },
+     "R": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 0,
+      "reported": 0,
+      "gm": "A",
+      "out": 150,
+      "back": 150,
+      "basis": "frame"
+     },
+     "inverted": false
+    },
+    {
+     "epoch": 13,
+     "te": 20,
+     "L": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 20,
+      "reported": 0,
+      "gm": "A",
+      "out": 540,
+      "back": 500,
+      "basis": "frame"
+     },
+     "R": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 0,
+      "reported": 0,
+      "gm": "A",
+      "out": 150,
+      "back": 150,
+      "basis": "frame"
+     },
+     "inverted": false
+    },
+    {
+     "epoch": 14,
+     "te": 20,
+     "L": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 20,
+      "reported": 0,
+      "gm": "A",
+      "out": 540,
+      "back": 500,
+      "basis": "frame"
+     },
+     "R": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 0,
+      "reported": 0,
+      "gm": "A",
+      "out": 150,
+      "back": 150,
+      "basis": "frame"
+     },
+     "inverted": false
+    },
+    {
+     "epoch": 15,
+     "te": 20,
+     "L": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 20,
+      "reported": 0,
+      "gm": "A",
+      "out": 540,
+      "back": 500,
+      "basis": "frame"
+     },
+     "R": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 0,
+      "reported": 0,
+      "gm": "A",
+      "out": 150,
+      "back": 150,
+      "basis": "frame"
+     },
+     "inverted": false
+    }
+   ],
+   "flaps": {
+    "L": {
+     "yard": [],
+     "office": []
+    },
+    "R": {
+     "yard": [],
+     "office": []
+    }
+   }
+  },
+  {
+   "name": "one-way-cut-out",
+   "samples": [
+    {
+     "epoch": 0,
+     "te": 0,
+     "L": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 0,
+      "reported": 0,
+      "gm": "A",
+      "out": 500,
+      "back": 500,
+      "basis": "frame"
+     },
+     "R": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 0,
+      "reported": 0,
+      "gm": "A",
+      "out": 150,
+      "back": 150,
+      "basis": "frame"
+     },
+     "inverted": false
+    },
+    {
+     "epoch": 1,
+     "te": 0,
+     "L": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 0,
+      "reported": 0,
+      "gm": "A",
+      "out": 500,
+      "back": 500,
+      "basis": "frame"
+     },
+     "R": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 0,
+      "reported": 0,
+      "gm": "A",
+      "out": 150,
+      "back": 150,
+      "basis": "frame"
+     },
+     "inverted": false
+    },
+    {
+     "epoch": 2,
+     "te": 0,
+     "L": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 0,
+      "reported": 0,
+      "gm": "A",
+      "out": 500,
+      "back": 500,
+      "basis": "frame"
+     },
+     "R": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 0,
+      "reported": 0,
+      "gm": "A",
+      "out": 150,
+      "back": 150,
+      "basis": "frame"
+     },
+     "inverted": false
+    },
+    {
+     "epoch": 3,
+     "te": 0,
+     "L": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 0,
+      "reported": 0,
+      "gm": "A",
+      "out": 500,
+      "back": 500,
+      "basis": "frame"
+     },
+     "R": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 0,
+      "reported": 0,
+      "gm": "A",
+      "out": 150,
+      "back": 150,
+      "basis": "frame"
+     },
+     "inverted": false
+    },
+    {
+     "epoch": 4,
+     "te": 50.00000000000001,
+     "L": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 50.00000000000001,
+      "reported": null,
+      "gm": "A",
+      "out": 500,
+      "back": 500,
+      "basis": null
+     },
+     "R": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 0,
+      "reported": 0,
+      "gm": "A",
+      "out": 150,
+      "back": 150,
+      "basis": "frame"
+     },
+     "inverted": false
+    },
+    {
+     "epoch": 5,
+     "te": 100.00000000000001,
+     "L": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 100.00000000000001,
+      "reported": null,
+      "gm": "A",
+      "out": 500,
+      "back": 500,
+      "basis": null
+     },
+     "R": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 0,
+      "reported": 0,
+      "gm": "A",
+      "out": 150,
+      "back": 150,
+      "basis": "frame"
+     },
+     "inverted": false
+    },
+    {
+     "epoch": 6,
+     "te": 150.00000000000003,
+     "L": {
+      "yard": "HOLDOVER",
+      "office": "MASTER",
+      "E": 150.00000000000003,
+      "reported": null,
+      "gm": "A",
+      "out": 500,
+      "back": 500,
+      "basis": null
+     },
+     "R": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 0,
+      "reported": 0,
+      "gm": "A",
+      "out": 150,
+      "back": 150,
+      "basis": "frame"
+     },
+     "inverted": false
+    },
+    {
+     "epoch": 7,
+     "te": 200.00000000000003,
+     "L": {
+      "yard": "HOLDOVER",
+      "office": "MASTER",
+      "E": 200.00000000000003,
+      "reported": null,
+      "gm": "A",
+      "out": 500,
+      "back": 500,
+      "basis": null
+     },
+     "R": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 0,
+      "reported": 0,
+      "gm": "A",
+      "out": 150,
+      "back": 150,
+      "basis": "frame"
+     },
+     "inverted": false
+    },
+    {
+     "epoch": 8,
+     "te": 250.00000000000003,
+     "L": {
+      "yard": "HOLDOVER",
+      "office": "MASTER",
+      "E": 250.00000000000003,
+      "reported": null,
+      "gm": "A",
+      "out": 500,
+      "back": 500,
+      "basis": null
+     },
+     "R": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 0,
+      "reported": 0,
+      "gm": "A",
+      "out": 150,
+      "back": 150,
+      "basis": "frame"
+     },
+     "inverted": false
+    },
+    {
+     "epoch": 9,
+     "te": 300.00000000000006,
+     "L": {
+      "yard": "HOLDOVER",
+      "office": "MASTER",
+      "E": 300.00000000000006,
+      "reported": null,
+      "gm": "A",
+      "out": 500,
+      "back": 500,
+      "basis": null
+     },
+     "R": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 0,
+      "reported": 0,
+      "gm": "A",
+      "out": 150,
+      "back": 150,
+      "basis": "frame"
+     },
+     "inverted": false
+    },
+    {
+     "epoch": 10,
+     "te": 350.00000000000006,
+     "L": {
+      "yard": "HOLDOVER",
+      "office": "MASTER",
+      "E": 350.00000000000006,
+      "reported": null,
+      "gm": "A",
+      "out": 500,
+      "back": 500,
+      "basis": null
+     },
+     "R": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 0,
+      "reported": 0,
+      "gm": "A",
+      "out": 150,
+      "back": 150,
+      "basis": "frame"
+     },
+     "inverted": false
+    },
+    {
+     "epoch": 11,
+     "te": 400.00000000000006,
+     "L": {
+      "yard": "HOLDOVER",
+      "office": "MASTER",
+      "E": 400.00000000000006,
+      "reported": null,
+      "gm": "A",
+      "out": 500,
+      "back": 500,
+      "basis": null
+     },
+     "R": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 0,
+      "reported": 0,
+      "gm": "A",
+      "out": 150,
+      "back": 150,
+      "basis": "frame"
+     },
+     "inverted": false
+    },
+    {
+     "epoch": 12,
+     "te": 0,
+     "L": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 0,
+      "reported": 0,
+      "gm": "A",
+      "out": 500,
+      "back": 500,
+      "basis": "frame"
+     },
+     "R": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 0,
+      "reported": 0,
+      "gm": "A",
+      "out": 150,
+      "back": 150,
+      "basis": "frame"
+     },
+     "inverted": false
+    },
+    {
+     "epoch": 13,
+     "te": 0,
+     "L": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 0,
+      "reported": 0,
+      "gm": "A",
+      "out": 500,
+      "back": 500,
+      "basis": "frame"
+     },
+     "R": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 0,
+      "reported": 0,
+      "gm": "A",
+      "out": 150,
+      "back": 150,
+      "basis": "frame"
+     },
+     "inverted": false
+    },
+    {
+     "epoch": 14,
+     "te": 0,
+     "L": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 0,
+      "reported": 0,
+      "gm": "A",
+      "out": 500,
+      "back": 500,
+      "basis": "frame"
+     },
+     "R": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 0,
+      "reported": 0,
+      "gm": "A",
+      "out": 150,
+      "back": 150,
+      "basis": "frame"
+     },
+     "inverted": false
+    },
+    {
+     "epoch": 15,
+     "te": 0,
+     "L": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 0,
+      "reported": 0,
+      "gm": "A",
+      "out": 500,
+      "back": 500,
+      "basis": "frame"
+     },
+     "R": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 0,
+      "reported": 0,
+      "gm": "A",
+      "out": 150,
+      "back": 150,
+      "basis": "frame"
+     },
+     "inverted": false
+    }
+   ],
+   "flaps": {
+    "L": {
+     "yard": [
+      {
+       "path": [
+        "SLAVE",
+        "HOLDOVER",
+        "UNCALIBRATED",
+        "SLAVE"
+       ],
+       "colour": "yellow",
+       "outcome": "restored",
+       "G": 1
+      }
+     ],
+     "office": []
+    },
+    "R": {
+     "yard": [],
+     "office": []
+    }
+   }
+  },
+  {
+   "name": "grandmaster-switch",
+   "samples": [
+    {
+     "epoch": 0,
+     "te": 0,
+     "L": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": -2,
+      "reported": 0,
+      "gm": "A",
+      "out": 500,
+      "back": 500,
+      "basis": "frame"
+     },
+     "R": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": -2,
+      "reported": 0,
+      "gm": "A",
+      "out": 150,
+      "back": 150,
+      "basis": "frame"
+     },
+     "inverted": false
+    },
+    {
+     "epoch": 1,
+     "te": 0,
+     "L": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": -2,
+      "reported": 0,
+      "gm": "A",
+      "out": 500,
+      "back": 500,
+      "basis": "frame"
+     },
+     "R": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": -2,
+      "reported": 0,
+      "gm": "A",
+      "out": 150,
+      "back": 150,
+      "basis": "frame"
+     },
+     "inverted": false
+    },
+    {
+     "epoch": 2,
+     "te": 0,
+     "L": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": -2,
+      "reported": 0,
+      "gm": "A",
+      "out": 500,
+      "back": 500,
+      "basis": "frame"
+     },
+     "R": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": -2,
+      "reported": 0,
+      "gm": "A",
+      "out": 150,
+      "back": 150,
+      "basis": "frame"
+     },
+     "inverted": false
+    },
+    {
+     "epoch": 3,
+     "te": 0,
+     "L": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": -2,
+      "reported": 0,
+      "gm": "A",
+      "out": 500,
+      "back": 500,
+      "basis": "frame"
+     },
+     "R": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": -2,
+      "reported": 0,
+      "gm": "A",
+      "out": 150,
+      "back": 150,
+      "basis": "frame"
+     },
+     "inverted": false
+    },
+    {
+     "epoch": 4,
+     "te": 0,
+     "L": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": -2,
+      "reported": 0,
+      "gm": "A",
+      "out": 500,
+      "back": 500,
+      "basis": "frame"
+     },
+     "R": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": -2,
+      "reported": 0,
+      "gm": "A",
+      "out": 150,
+      "back": 150,
+      "basis": "frame"
+     },
+     "inverted": false
+    },
+    {
+     "epoch": 5,
+     "te": 6,
+     "L": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 4,
+      "reported": 0,
+      "gm": "B",
+      "out": 500,
+      "back": 500,
+      "basis": "frame"
+     },
+     "R": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": -2,
+      "reported": 0,
+      "gm": "A",
+      "out": 150,
+      "back": 150,
+      "basis": "frame"
+     },
+     "inverted": true
+    },
+    {
+     "epoch": 6,
+     "te": 6,
+     "L": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 4,
+      "reported": 0,
+      "gm": "B",
+      "out": 500,
+      "back": 500,
+      "basis": "frame"
+     },
+     "R": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": -2,
+      "reported": 0,
+      "gm": "A",
+      "out": 150,
+      "back": 150,
+      "basis": "frame"
+     },
+     "inverted": true
+    },
+    {
+     "epoch": 7,
+     "te": 6,
+     "L": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 4,
+      "reported": 0,
+      "gm": "B",
+      "out": 500,
+      "back": 500,
+      "basis": "frame"
+     },
+     "R": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": -2,
+      "reported": 0,
+      "gm": "A",
+      "out": 150,
+      "back": 150,
+      "basis": "frame"
+     },
+     "inverted": true
+    },
+    {
+     "epoch": 8,
+     "te": 6,
+     "L": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 4,
+      "reported": 0,
+      "gm": "B",
+      "out": 500,
+      "back": 500,
+      "basis": "frame"
+     },
+     "R": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": -2,
+      "reported": 0,
+      "gm": "A",
+      "out": 150,
+      "back": 150,
+      "basis": "frame"
+     },
+     "inverted": true
+    },
+    {
+     "epoch": 9,
+     "te": 0,
+     "L": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 4,
+      "reported": 0,
+      "gm": "B",
+      "out": 500,
+      "back": 500,
+      "basis": "frame"
+     },
+     "R": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 4,
+      "reported": 0,
+      "gm": "B",
+      "out": 150,
+      "back": 150,
+      "basis": "frame"
+     },
+     "inverted": false
+    },
+    {
+     "epoch": 10,
+     "te": 0,
+     "L": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 4,
+      "reported": 0,
+      "gm": "B",
+      "out": 500,
+      "back": 500,
+      "basis": "frame"
+     },
+     "R": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 4,
+      "reported": 0,
+      "gm": "B",
+      "out": 150,
+      "back": 150,
+      "basis": "frame"
+     },
+     "inverted": false
+    },
+    {
+     "epoch": 11,
+     "te": 0,
+     "L": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 4,
+      "reported": 0,
+      "gm": "B",
+      "out": 500,
+      "back": 500,
+      "basis": "frame"
+     },
+     "R": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 4,
+      "reported": 0,
+      "gm": "B",
+      "out": 150,
+      "back": 150,
+      "basis": "frame"
+     },
+     "inverted": false
+    },
+    {
+     "epoch": 12,
+     "te": 0,
+     "L": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 4,
+      "reported": 0,
+      "gm": "B",
+      "out": 500,
+      "back": 500,
+      "basis": "frame"
+     },
+     "R": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 4,
+      "reported": 0,
+      "gm": "B",
+      "out": 150,
+      "back": 150,
+      "basis": "frame"
+     },
+     "inverted": false
+    },
+    {
+     "epoch": 13,
+     "te": 0,
+     "L": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 4,
+      "reported": 0,
+      "gm": "B",
+      "out": 500,
+      "back": 500,
+      "basis": "frame"
+     },
+     "R": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 4,
+      "reported": 0,
+      "gm": "B",
+      "out": 150,
+      "back": 150,
+      "basis": "frame"
+     },
+     "inverted": false
+    },
+    {
+     "epoch": 14,
+     "te": 0,
+     "L": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 4,
+      "reported": 0,
+      "gm": "B",
+      "out": 500,
+      "back": 500,
+      "basis": "frame"
+     },
+     "R": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 4,
+      "reported": 0,
+      "gm": "B",
+      "out": 150,
+      "back": 150,
+      "basis": "frame"
+     },
+     "inverted": false
+    },
+    {
+     "epoch": 15,
+     "te": 0,
+     "L": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 4,
+      "reported": 0,
+      "gm": "B",
+      "out": 500,
+      "back": 500,
+      "basis": "frame"
+     },
+     "R": {
+      "yard": "SLAVE",
+      "office": "MASTER",
+      "E": 4,
+      "reported": 0,
+      "gm": "B",
+      "out": 150,
+      "back": 150,
+      "basis": "frame"
+     },
+     "inverted": false
+    }
+   ],
+   "flaps": {
+    "L": {
+     "yard": [
+      {
+       "path": [
+        "SLAVE",
+        "UNCALIBRATED",
+        "SLAVE"
+       ],
+       "colour": "yellow",
+       "outcome": "restored",
+       "G": 0
+      }
+     ],
+     "office": []
+    },
+    "R": {
+     "yard": [
+      {
+       "path": [
+        "SLAVE",
+        "UNCALIBRATED",
+        "SLAVE"
+       ],
+       "colour": "yellow",
+       "outcome": "restored",
+       "G": 0
+      }
+     ],
+     "office": []
+    }
+   }
+  }
+ ]
+}

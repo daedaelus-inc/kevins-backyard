@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kevin's Backyard</title>
+<meta name="claude:search" content="Kevin's Backyard is an interactive, animated model of a clock-setting experiment: an office computer sets the clocks of two yard computers over two cables, each flashes a light, and an oscilloscope between them shows the gap. You drag the oscilloscope, change cable lengths and hide a one-way delay to see what the computers can measure and what they cannot. Dark instrument-style simulator with sliders; a PTP, IEEE 1588, clock synchronization and one-way delay explainer.">
+<meta name="description" content="Three computers, two cables, two lights and an oscilloscope: what a clock-setting protocol can measure for itself, and what only an outside observer can see.">
+<style>
+/*{{STYLE}}*/
+</style>
+</head>
+<body class="plain carol">
+<header class="top">
+  <h1>Kevin's Backyard</h1><span class="ver" id="ver"></span><span class="badge" title="Nothing on this page has been measured. Every number is a prediction from the stated parameters.">MODELLED</span>
+  <span class="lab">TRY</span>
+  <button id="btnYard">The yard (100 m, 30 m)</button>
+  <button id="btnSwap" class="x">Swap the cables</button>
+  <button id="btnTwo" class="x">Equal cables, compensation off</button>
+  <button id="btnHide" class="primary" title="Add 4 microseconds of delay to one direction of the left cable. The round trip grows by 4, each end splits it in half, and a 2 microsecond clock error is hidden from both.">Hide a 2 &micro;s clock error</button>
+  <span class="spacer"></span>
+  <span class="seg" role="group" aria-label="Wording"><button id="segPlain" title="Everyday words, fewer controls">Plain</button><button id="segExpert" title="The PTP names and every slider. The mathematics is the same.">Expert</button></span>
+  <button id="btnPause">Pause</button>
+  <button id="btnRestart" title="Put everything back to how it starts">Restart</button>
+  <label class="tog" title="Show what neither computer can see for itself"><input type="checkbox" id="carol" checked><span id="carolT">Outside view</span></label>
+</header>
+<div class="claim"><b>What this shows.</b> The two ends of a link can agree and both be wrong, and only a third observer can see it. Here the third observer is the oscilloscope between the two lights. In TR-0096 (What Is a Link Flap?) it is the carrier, or witness.</div>
+<div class="banner" id="banner"><b id="bTitle"></b><span id="bText"></span></div>
+
+<main class="grid">
+  <section class="panel" id="panelL" aria-label="Left yard computer"></section>
+  <section class="centre">
+    <div class="cwrap"><canvas id="rig" role="img" aria-label="Animated diagram: an office computer sends the time over two cables to two yard computers; each flashes a light; an oscilloscope between them shows the gap between the flashes. The numbers are repeated in text below."></canvas></div>
+    <div class="controls">
+      <div class="crow"><b>Oscilloscope position</b><span class="note">left</span>
+        <input class="grow" type="range" id="scope" min="-1" max="1" step="0.01" aria-label="Oscilloscope position">
+        <span class="note">right</span><button id="btnMiddle">Middle</button><span class="val" id="scopeX"></span></div>
+      <div class="crow">
+        <span class="x" id="dT"></span><input class="x w" type="range" id="d" min="1" max="8" step="0.5" aria-label="Half the distance between the yard computers">
+        <span class="x" id="airT"></span><input class="x w" type="range" id="air" min="0.02" max="0.98" step="0.01" aria-label="Split on the air path">
+        <span id="speedT"></span><input class="w" type="range" id="speed" min="50" max="3000" step="10" aria-label="Animation speed">
+        <span class="pl note">Drag the oscilloscope, or use the slider above. Then press Hide a 2 &micro;s clock error at the top.</span></div>
+      <div class="crow x">
+        <label><input type="checkbox" id="comp"> PTP link-delay compensation</label>
+        <label><input type="checkbox" id="lock"> One convention for every path</label>
+        <span class="mono" id="kappaT"></span><input class="wk" type="range" id="kappa" min="-0.95" max="0.95" step="0.01" aria-label="kappa"></div>
+    </div>
+  </section>
+  <section class="panel" id="panelR" aria-label="Right yard computer"></section>
+  <section class="conseqwrap" aria-live="polite">
+    <div id="conseq"></div>
+    <div class="gaprow x"><span id="gapT"></span><input type="range" id="gap" min="-3000" max="3000" step="100" aria-label="True gap between the two events"></div>
+  </section>
+  <section class="foot" id="foot" aria-live="polite"></section>
+</main>
+
+<section class="scale" id="scale" aria-labelledby="scaleH">
+  <h2 id="scaleH">Scale it up: one round trip, from a back yard to the Moon</h2>
+  <p class="lead">The rig above can only time there-and-back. Make the link longer and nothing about that changes, except the size of the clock error that can hide inside it. Pick a distance, then slide how the round trip really divides between the way out and the way back.</p>
+  <div class="rungs" id="rungs" role="group" aria-label="Distance"></div>
+  <div class="sbarwrap" aria-hidden="true">
+    <div class="sbar"><div class="sout" id="sOut"></div><div class="sback" id="sBack"></div><div class="shalf" title="What each end assumes: half each way"></div></div>
+    <div class="slabels"><span>out</span><span>each end assumes half</span><span>back</span></div>
+  </div>
+  <div class="crow">
+    <b>How the round trip really divides</b><span class="note">mostly back</span>
+    <input class="grow" type="range" id="share" min="1" max="99" step="1" aria-label="Share of the round trip spent going out">
+    <span class="note">mostly out</span><button id="shareHalf">Half each way</button><span class="val" id="shareV"></span>
+  </div>
+  <div class="scols">
+    <div class="scol"><h3>WHAT EACH END CAN MEASURE</h3><div id="sSeen"></div></div>
+    <div class="scol"><h3>WHAT IS REALLY HAPPENING (OUTSIDE VIEW)</h3><div id="sHid"></div></div>
+  </div>
+  <p class="snote" id="sNote" aria-live="polite"></p>
+  <p class="snote x mono">rtt = 2 L / v (measured) &nbsp; offset reported = 0 for every split &nbsp; real error &theta; = (s &minus; &frac12;) &middot; rtt, |&theta;| &le; rtt / 2.</p>
+</section>
+
+
+<section class="more" id="testbed" aria-labelledby="tbH">
+  <h2 id="tbH">The testbed, as a link-flap harness</h2>
+  <p class="lead">The same rig, drawn the way TR-0096 Chapter 5 draws a harness. Each direction of each link is separate, because the faults that matter here touch one direction only. The observation points P0 to P6 are TR-0096's. The oscilloscope is P6: it reads the outcome, and it takes part in no protocol.</p>
+  <div class="fig" id="testbedFig"></div>
+</section>
+
+<section class="more" id="ntp" aria-labelledby="ntpH">
+  <h2 id="ntpH">NTP view: the four timestamps, and the most they can say</h2>
+  <p class="lead">Each yard computer's clock-setting exchange, written as NTP writes it. Theta-hat is the offset estimate; delta is the round trip less the turnaround. With delays that cannot be negative, the true offset must lie within delta/2 of theta-hat. Where inside that band it lies depends on the hidden split. This section follows the rig above: press Hide a 2 &micro;s clock error and watch the red mark move while the green one stays put.</p>
+  <div class="ncols" id="ntpCols"></div>
+  <p class="snote" id="ntpScope"></p>
+</section>
+
+<section class="more" id="exp" aria-labelledby="expH">
+  <h2 id="expH">Experiments over time: flaps, one-way cuts and a grandmaster switch</h2>
+  <p class="lead">Each experiment runs for sixteen sync intervals. Port states follow IEEE 1588; each transition is recorded with its evidence (TR-0096 Chapter 3) and classified mechanically (Section 3.8). The downloads are TR-0096 Appendix B trace files, so any tool that reads that format can check these results.</p>
+  <div class="rungs" id="expBtns" role="group" aria-label="Experiment"></div>
+  <p class="snote" id="expClaim" aria-live="polite"></p>
+  <div class="fig" id="expChart"></div>
+  <div class="ccls" id="expClass"></div>
+  <div class="crow dl"><b>Download this run</b><button id="dlTrace">trace.jsonl (TR-0096 Appendix B)</button><button id="dlSamples">samples.jsonl (one line per interval)</button><button id="dlManifest">manifest.json</button><button id="dlDesc">ptp-slave.desc</button></div>
+  <details><summary>Every interval, as a table</summary><div class="tablewrap" id="expTable"></div></details>
+</section>
+
+<section class="more" id="pred" aria-labelledby="predH">
+  <h2 id="predH">Predictions: what Kevin's oscilloscope will read</h2>
+  <p class="lead">The rig has not been built. These are written down before it is. Two things are exact: anything that depends only on geometry, and the statement that neither yard computer's report changes. Everything else depends on four quantities no end of either link can see: C (the cables), P (the timestamping), Z (the LEDs and photodiodes) and Q (the scope's two channels). The swaps below separate C and Q. P and Z travel together inside one box, and no swap separates them.</p>
+  <div class="crow"><b>Lights apart, half</b><input class="w" type="range" id="pd" min="1" max="10" step="0.5" value="5" aria-label="d"><span class="val" id="pdV"></span>
+    <b>Extra fibre, one way</b><input class="w" type="range" id="pext" min="1" max="100" step="1" value="20" aria-label="extra fibre"><span class="val" id="pextV"></span>
+    <b>Oscillator error</b><input class="w" type="range" id="pppb" min="1" max="500" step="1" value="50" aria-label="oscillator"><span class="val" id="pppbV"></span>
+    <button id="dlPred">Download the prediction sheet (.md)</button></div>
+  <div class="tablewrap" id="predTable"></div>
+  <p class="snote">Run your own: <span class="mono">node cli/kevins-backyard.js template &gt; mine.json</span>, edit the file, then <span class="mono">node cli/kevins-backyard.js run mine.json --out results</span>. Node.js only, no packages, no network.</p>
+</section>
+
+<footer class="bottom">
+  <button id="btnWhat">What is this screen?</button>
+  <button id="btnFAQ">FAQ</button>
+  <span>Questions people ask about this screen, with the answers.</span>
+  <span class="spacer"></span>
+  <span>After an experiment proposed by Kevin Stanton (4 December 2026), named with his permission &middot; MODELLED, not measured &middot; D&AElig;D&AElig;LUS &middot; Kevin's Backyard</span>
+</footer>
+
+<div class="intro" id="intro" role="dialog" aria-labelledby="introH">
+  <button class="xbtn" id="introX" aria-label="Close">&#x2715;</button>
+  <h2 id="introH">The rig: three computers, two cables, two lights</h2>
+  <p>The office computer (bottom) has the master clock. It sets the clocks of two computers in the yard, over two cables: a long one on the left, a short one on the right. Engineers call the office computer the TT (time transmitter), the yard computers TRs (time receivers), and the way the clocks are set PTP, Precision Time Protocol.</p>
+  <ul>
+    <li>The dots on the cables are the messages that set the clocks. Each yard computer goes through the same five steps (the five boxes in its panel); the one on the short cable finishes first.</li>
+    <li>Each yard computer flashes a light once a second. The box at the top, the oscilloscope, sits between the two lights and shows the gap between the two flashes. Zero means they flashed together. You can drag it sideways.</li>
+    <li>Green numbers: what that computer can measure for itself. Red numbers: what is really happening, which it cannot see.</li>
+    <li>Plain / Expert switches between everyday words and the engineers' names with every slider. The mathematics is the same.</li>
+  </ul>
+  <p class="last">Things to do. 1: see that the gap at the top is zero: it works. 2: on the left, the round trip is 1000 and it assumes 500 each way: it can only time there-and-back. 3: press &lsquo;Hide a 2 &micro;s clock error&rsquo;: 4 &micro;s of delay goes into one direction of the left cable, the gap jumps to 2000, and both yard computers still say their clocks are right. 4: read the two lines under the sliders: the one-way latency a trace would report, and which of two events came first.</p>
+</div>
+
+<dialog id="faq" aria-labelledby="faqH">
+  <header><h2 id="faqH">Questions people ask</h2><button id="faqX">Close</button></header>
+  <div id="faqBody"></div>
+</dialog>
+
+<script>
+/*{{MODEL}}*/
+</script>
+<script>
+/*{{SCENARIOS}}*/
+</script>
+<script>
+window.BACKYARD_FAQ = /*{{FAQ}}*/;
+</script>
+<script>
+window.BACKYARD_TESTBED = /*{{TESTBED}}*/;
+</script>
+<script>
+/*{{APP}}*/
+</script>
+<script>
+/*{{APP2}}*/
+</script>
+</body>
+</html>

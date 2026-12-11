@@ -1,0 +1,65 @@
+# Kevin's Backyard: continuous checks on macOS, Linux and Windows (GitHub-hosted runners; no licences needed).
+# 1. js        the web page, the model and the command-line simulator, on all three systems
+# 2. swift     the Swift model (RigMath.swift) against the same conformance vectors, on Linux and macOS
+# 3. mac-app   the SwiftUI Mac app builds
+name: ci
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+jobs:
+  js:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Model self-tests
+        run: node web/test/model.test.js
+      - name: Conformance (JavaScript)
+        run: node conformance/check-js.js
+      - name: Vectors are current (regenerate and compare)
+        shell: bash
+        run: node conformance/make-vectors.js && git diff --exit-code conformance/
+      - name: Command-line simulator, every preset, then classify a trace
+        shell: bash
+        run: |
+          for p in $(node web/cli/kevins-backyard.js presets | awk '{print $1}'); do
+            node web/cli/kevins-backyard.js run "$p" --out "out/$p"
+          done
+          node web/cli/kevins-backyard.js classify out/one-way-cut-out/ptp-slave.desc out/one-way-cut-out/trace.jsonl
+          node web/cli/kevins-backyard.js predict > out/predictions.md
+          node web/cli/kevins-backyard.js ntp --hidL 4000
+      - name: The web page rebuilds byte for byte
+        shell: bash
+        run: python web/build.py && git diff --exit-code web/dist/index.html web/src/faq.json
+  swift:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            container: swift:6.0
+          - os: macos-latest
+            container: ''
+    runs-on: ${{ matrix.os }}
+    container: ${{ matrix.container }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Conformance (Swift model, no SwiftUI)
+        run: |
+          swiftc -O KevinsBackyard/Sources/RigMath.swift conformance/swift/main.swift -o conformance-swift
+          ./conformance-swift conformance/vectors.json
+  mac-app:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the Mac app
+        working-directory: KevinsBackyard
+        run: swift build -c release
