@@ -53,3 +53,11 @@ flap, one-way-cut and grandmaster experiments, the NTP view and the predictions.
 
 OAE-TR-0096, What Is a Link Flap? (Open Compute Project contribution draft) defines the flap, the evidence grades,
 the observation points P0-P6 and the trace format used here.
+
+## Licence
+
+Code is licensed under the [Apache License 2.0](LICENSE). Documentation, figures (including `web/src/testbed.svg`),
+narration scripts and prediction sheets are licensed under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+[![CC BY 4.0](https://licensebuttons.net/l/by/4.0/88x31.png)](https://creativecommons.org/licenses/by/4.0/)
+Copyright 2026 DAEDAELUS, Inc. See [NOTICE](NOTICE).
